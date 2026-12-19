@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<!--
+  FLEX TEMPLATE · NEON TERMINAL
+  The first flex-mode page, kept as a template. Closest arya-taste branch: brutalism → terminal
+  ("monospace everywhere, cursor blocks, green on black"), softened with eased motion and a
+  serif italic for emphasis. Texture: scanlines + pointer spotlight.
+
+  Reference:  a phosphor-green terminal session from a late-night build, replayed
+  Palette:    near-black #07090a owns the page, phosphor text #d7ffe9, one accent #39ff88 (accent
+              only: italics, labels, the last number); dim #4a5d52 and soft #9fbfae for secondary text
+  Type:       JetBrains Mono 400/700/800 (everything) / Instrument Serif italic (emphasis words only)
+  Motion:     decoding hero text, typed chat replay, particle field that dodges the pointer,
+              tilt cards with spotlight, count-ups, a path that draws itself, scroll-linked marquee
+  Best for:   coding sessions, automations, agents, technical builds, "I built this in one chat"
+
+  HOW TO USE
+  - Edit only what is marked SLOT. Sections marked OPTIONAL can be deleted whole; re-number the
+    labels (01 / 02 …) after deleting.
+  - <em> inside a [data-split] heading is kept and styled (serif italic, accent).
+  - Allowed variation per run: accent #39ff88 → amber #ffb000 (also change --line, the particle
+    color '57,255,136' → '255,176,0' and the .spot rgba); swap the marquee words.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SLOT: page title = headline -->
+<title>3 messages in. A Claude skill out.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090a;--fg:#d7ffe9;--acc:#39ff88;--dim:#4a5d52;--soft:#9fbfae;--line:rgba(57,255,136,.18);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--fg);font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+::selection{background:var(--acc);color:var(--bg)}
+em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+
+/* ambient layers */
+.spot{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(620px circle at calc(var(--px,.5)*100%) calc(var(--py,.5)*100%),rgba(57,255,136,.09),transparent 60%)}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+.scan::after{content:'';position:absolute;left:0;right:0;height:140px;background:linear-gradient(180deg,transparent,rgba(57,255,136,.05),transparent);animation:sweep 7s linear infinite}
+@keyframes sweep{from{top:-140px}to{top:100%}}
+
+section{position:relative;z-index:1;padding:clamp(80px,13vh,150px) clamp(20px,6vw,96px)}
+.label{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);display:flex;gap:14px;align-items:center;margin-bottom:44px}
+.label::before{content:'';width:36px;height:1px;background:var(--acc)}
+h2{font-size:clamp(30px,4.4vw,64px);line-height:1.04;letter-spacing:-.035em;font-weight:700;max-width:18ch}
+h2 em{color:var(--acc)}
+
+/* kit css */
+[data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+[data-reveal].in{opacity:1;transform:none}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.split .u{display:inline-block;transform:translateY(105%);transition:transform .9s var(--ease);transition-delay:calc(var(--i)*40ms)}
+.split.in .u{transform:none}
+[data-draw]{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2.2s var(--ease)}
+.in [data-draw]{stroke-dashoffset:0}
+.msg{opacity:0;transform:translateY(10px);transition:.4s var(--ease)}
+.msg.in{opacity:1;transform:none}
+.msg.typing .msg-text::after{content:'▍';color:var(--acc);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* hero */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:28px;padding-bottom:36px;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.75}
+.topbar{display:flex;justify-content:space-between;gap:16px;font-size:12px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.topbar b{color:var(--acc);font-weight:400}
+.hero-main{transform:translateY(calc(var(--scroll,0) * -220px))}
+h1{font-size:clamp(52px,10.5vw,168px);line-height:.9;letter-spacing:-.055em;font-weight:800}
+h1 .l1{display:block;min-height:.9em;white-space:nowrap}
+h1 .l2{display:block;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--acc);letter-spacing:-.03em;margin-top:.04em}
+.sub{max-width:54ch;margin-top:30px;font-size:clamp(14px,1.25vw,17px);line-height:1.75;color:var(--soft)}
+.sub b{color:var(--fg);font-weight:700}
+.cue{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);letter-spacing:.2em;text-transform:uppercase}
+.cue span:first-child::after{content:' ↓';display:inline-block;animation:bob 1.6s var(--ease) infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+/* ask */
+.ask{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,6vw,96px);align-items:start}
+.ask aside{position:sticky;top:18vh}
+.ask aside p{margin-top:24px;color:var(--soft);font-size:14px;line-height:1.75;max-width:40ch}
+.term{border:1px solid var(--line);border-radius:12px;background:rgba(9,14,12,.82);backdrop-filter:blur(8px);overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.term-bar i{width:9px;height:9px;border-radius:50%;border:1px solid var(--dim)}
+.term-bar span{margin-left:10px}
+.chat{padding:24px;display:flex;flex-direction:column;gap:14px;min-height:520px}
+.msg{max-width:86%;padding:13px 15px;border-radius:10px;font-size:14px;line-height:1.6}
+.msg.user{align-self:flex-end;background:rgba(57,255,136,.09);border:1px solid rgba(57,255,136,.32);color:var(--fg)}
+.msg.ai{align-self:flex-start;border:1px solid rgba(215,255,233,.12);color:#bfe3cf}
+.msg-label{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.msg.user .msg-label{color:var(--acc)}
+
+/* marquee */
+.marquee{position:relative;z-index:1;border-block:1px solid var(--line);overflow:hidden;padding:20px 0;white-space:nowrap}
+.marquee .shift{transform:translateX(calc(var(--p,0) * -260px))}
+.marquee .track{display:inline-flex;gap:56px;padding-right:56px;font-size:clamp(28px,4.2vw,60px);font-weight:800;letter-spacing:-.04em;animation:mq 34s linear infinite}
+.marquee .track span:nth-child(even){font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--acc)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* pushback cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+@media (max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.cards{grid-template-columns:1fr}}
+.card{position:relative;height:100%;min-height:240px;padding:26px;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;
+  background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(57,255,136,.16),transparent 55%),rgba(9,14,12,.85)}
+.card .n{font-size:12px;letter-spacing:.2em;color:var(--dim)}
+.card .was{margin-top:auto;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(57,255,136,.6)}
+.card h3{font-size:21px;line-height:1.25;margin:10px 0 12px;font-weight:700}
+.card p{font-size:13.5px;line-height:1.65;color:var(--soft)}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:56px}
+.num{padding:34px 24px 6px 0;border-right:1px solid var(--line)}
+.num+.num{padding-left:24px}
+.num:last-child{border-right:0}
+.num .v{display:block;font-size:clamp(64px,9vw,150px);font-weight:800;letter-spacing:-.06em;line-height:.95}
+.num:last-child .v{color:var(--acc)}
+.num .k{margin-top:16px;font-size:13px;line-height:1.55;color:var(--soft);max-width:20ch}
+
+/* flow */
+.flow{position:relative;margin-top:64px}
+.flow svg{display:block;width:100%;height:auto;overflow:visible}
+.flow .track-line{stroke:var(--line);stroke-width:1;fill:none}
+.flow .live{stroke:var(--acc);stroke-width:2;fill:none;filter:drop-shadow(0 0 6px rgba(57,255,136,.6))}
+.node{position:absolute;transform:translate(-50%,-50%);width:0;height:0}
+.node .dot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--acc);transform:scale(0);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.node .txt{position:absolute;left:50%;width:170px;margin-left:-85px;text-align:center;font-size:13px;line-height:1.45;color:var(--soft);opacity:0;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.node .txt b{display:block;color:var(--fg);font-size:15px;margin-bottom:2px}
+.node.up .txt{bottom:22px;transform:translateY(10px)}
+.node.down .txt{top:22px;transform:translateY(-10px)}
+.node.on .dot{transform:scale(1)}
+.node.on .txt{opacity:1;transform:none}
+.flow-list{display:none;list-style:none;counter-reset:s;margin-top:40px}
+.flow-list li{counter-increment:s;padding:18px 0;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;gap:16px}
+.flow-list li::before{content:'0' counter(s);color:var(--acc)}
+.flow-list b{color:var(--fg)}
+
+/* outro */
+.outro{min-height:92vh;display:flex;flex-direction:column;justify-content:center}
+.outro h2{font-size:clamp(46px,8.4vw,136px);line-height:.94;letter-spacing:-.05em;font-weight:800;max-width:none}
+.sig{margin-top:52px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.handle{font-size:clamp(18px,2vw,24px);color:var(--acc)}
+.replay{appearance:none;border:1px solid var(--acc);background:transparent;color:var(--acc);font:inherit;font-size:14px;padding:15px 26px;border-radius:999px;cursor:pointer}
+.replay:hover{background:var(--acc);color:var(--bg)}
+.tag{position:absolute;bottom:30px;left:clamp(20px,6vw,96px);right:clamp(20px,6vw,96px);display:flex;justify-content:space-between;font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+
+@media (max-width:860px){
+  .ask{grid-template-columns:1fr}
+  .ask aside{position:static;order:-1}
+  .chat{min-height:0}
+  .nums{grid-template-columns:1fr 1fr}
+  .num:nth-child(2){border-right:0}
+  .num:nth-child(3){padding-left:0}
+  .num:nth-child(n+3){border-top:1px solid var(--line)}
+  .flow svg,.node{display:none}
+  .flow-list{display:block}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="spot"></div>
+<div class="scan"></div>
+
+<section class="hero">
+  <canvas id="field"></canvas>
+  <!-- SLOT: issue number + date in .topbar; headline line 1 (.l1, decoded on load) and line 2 (.l2); subline -->
+  <div class="topbar"><span><b>Flex mode</b> // 001</span><span>Dec 19, 2026</span></div>
+  <div class="hero-main">
+    <h1><span class="l1">3 messages in.</span><span class="l2" data-split data-by="chars" data-delay="650">A Claude skill out.</span></h1>
+    <p class="sub" data-reveal data-delay="1100">I described a "flex mode" in two lines. Claude pushed back, asked one question, and built the skill that <b>made the page you're looking at.</b></p>
+  </div>
+  <div class="cue"><span>Scroll</span><span>@aryaprada</span></div>
+</section>
+
+<!-- OPTIONAL: 01 the ask (chat replay: edit the typeChat messages in the script; aside = takeaway) -->
+<section class="ask">
+  <div class="term" data-reveal>
+    <div class="term-bar"><i></i><i></i><i></i><span>claude code · brainstorming</span></div>
+    <div class="chat" id="chat"></div>
+  </div>
+  <aside>
+    <div class="label">01 / The ask</div>
+    <h2 data-split>The brief was two lines. <em>The pushback made it a product.</em></h2>
+    <p data-reveal>No spec, no wireframe. Just what I wanted to post and how I'd use it. Everything else got decided in the chat.</p>
+  </aside>
+</section>
+
+<!-- SLOT: marquee words (keep two identical copies) -->
+<div class="marquee" data-scrub>
+  <div class="shift"><div class="track">
+    <span>Proof of work</span><span>show, don't tell</span><span>One highlight</span><span>every single time</span><span>Built in one chat</span><span>zero code by me</span>
+    <span>Proof of work</span><span>show, don't tell</span><span>One highlight</span><span>every single time</span><span>Built in one chat</span><span>zero code by me</span>
+  </div></div>
+</div>
+
+<!-- OPTIONAL: 02 insight cards (2-4) -->
+<section>
+  <div class="label">02 / What the critique fixed</div>
+  <h2 data-split>Before writing a line, Claude <em>argued with the idea.</em></h2>
+  <div class="cards">
+    <div data-reveal data-delay="0"><div class="card"><span class="n">01</span><span class="was">post a website</span><h3>WhatsApp Status and X can't play HTML.</h3><p>So the page is made to be captured: screenshot it, screen-record it, post that.</p></div></div>
+    <div data-reveal data-delay="120"><div class="card"><span class="n">02</span><span class="was">post the raw chat</span><h3>Chats leak client details.</h3><p>Names, money and keys get swapped out before anything goes public, and I'm told what changed.</p></div></div>
+    <div data-reveal data-delay="240"><div class="card"><span class="n">03</span><span class="was">"look, I used AI"</span><h3>A flex without a point is noise.</h3><p>Every run starts with one question: what's the highlight? Then it builds around that.</p></div></div>
+    <div data-reveal data-delay="360"><div class="card"><span class="n">04</span><span class="was">random styles</span><h3>Built on my own design system.</h3><p>Five templates, each locked to a real reference, so every flex still looks like me.</p></div></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: 03 numbers (2-4, REAL only) -->
+<section>
+  <div class="label">03 / By the numbers</div>
+  <h2 data-split>Small inputs. <em>A whole new habit.</em></h2>
+  <div class="nums" id="nums" data-reveal>
+    <div class="num"><span class="v" data-to="3">0</span><p class="k">messages from me to get it built</p></div>
+    <div class="num"><span class="v" data-to="1">0</span><p class="k">question asked every run: the highlight</p></div>
+    <div class="num"><span class="v" data-to="5">0</span><p class="k">templates on my design system</p></div>
+    <div class="num"><span class="v" data-to="0">0</span><p class="k">lines of code I wrote</p></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: 04 process (3-6 steps: edit `steps` in the script AND the .flow-list) -->
+<section>
+  <div class="label">04 / How it runs</div>
+  <h2 data-split>From "flex" to a page <em>in five moves.</em></h2>
+  <div class="flow" id="flow" data-reveal>
+    <svg viewBox="0 0 1000 240" aria-hidden="true">
+      <path class="track-line" d="M 40 120 C 160 20, 240 220, 360 120 S 560 20, 640 120 S 840 220, 960 120"/>
+      <path class="live" id="flowPath" data-draw d="M 40 120 C 160 20, 240 220, 360 120 S 560 20, 640 120 S 840 220, 960 120"/>
+    </svg>
+  </div>
+  <ol class="flow-list">
+    <li><span><b>Say "flex"</b> at the end of any chat.</span></li>
+    <li><span><b>Pick the highlight</b> from 3 it pulls out.</span></li>
+    <li><span><b>Auto-redact</b> names, money, keys.</span></li>
+    <li><span><b>Build the page</b> on one of 5 templates.</span></li>
+    <li><span><b>Open &amp; capture</b> for Status or X.</span></li>
+  </ol>
+</section>
+
+<!-- SLOT: closing line (<em> the last words) -->
+<section class="outro">
+  <div class="label">05 / So</div>
+  <h2 data-split>Your chats are proof of work. <em>Show them.</em></h2>
+  <div class="sig" data-reveal>
+    <span class="handle">@aryaprada</span>
+    <button class="replay" id="replay">↺ Replay</button>
+  </div>
+  <div class="tag"><span>Made with flex mode</span><span>Claude Code</span></div>
+</section>
+
+<script>
+/* flex-kit: small, dependency-free animation helpers for flex pages.
+   Copy the whole FX block (or just the helpers you use, plus `reduce`, `sleep`, `ease`)
+   into the page's <script>. The CSS each helper expects is in references/visual-playbook.md §4. */
+const FX = (() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* Adds .in to [data-reveal] elements when they scroll into view (after data-delay ms)
+     and fires a 'reveal' event on them, so you can chain countUp/typeChat/scramble. */
+  function reveal(selector = '[data-reveal]', { threshold = 0.2 } = {}) {
+    const els = [...document.querySelectorAll(selector)];
+    const fire = el => {
+      el.classList.add('in');
+      el.dispatchEvent(new CustomEvent('reveal'));
+    };
+    if (reduce || !('IntersectionObserver' in window)) { els.forEach(fire); return; }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        setTimeout(() => fire(e.target), +(e.target.dataset.delay || 0));
+      });
+    }, { threshold });
+    els.forEach(el => io.observe(el));
+    /* fast-scroll fallback: anything already scrolled past gets revealed when scrolling stops */
+    let idle;
+    addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => els.forEach(el => {
+      if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight * .9) { io.unobserve(el); fire(el); }
+    }), 160); }, { passive: true });
+  }
+
+  /* Splits text into masked units (.w > .u) with --i for staggered CSS entrances.
+     by = 'words' | 'chars'. Keeps one level of inline styling (<em>, <b>, <span class>):
+     each word inside such an element is re-wrapped in a shallow clone of it.
+     Adds class 'split'. Returns the unit count. */
+  function split(el, by = el.dataset.by || 'words') {
+    const label = el.textContent.trim().replace(/\s+/g, ' ');
+    const parts = [...el.childNodes].map(n => ({ text: n.textContent, wrap: n.nodeType === 1 ? n.cloneNode(false) : null }));
+    el.setAttribute('aria-label', label);
+    el.classList.add('split');
+    el.textContent = '';
+    let i = 0, first = true, prevTrail = false;
+    parts.forEach(({ text, wrap }) => {
+      const lead = /^\s/.test(text);
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      words.forEach((word, wi) => {
+        if (!first && (wi > 0 || lead || prevTrail)) {
+          // spaces inside a styled run keep its font (a mono space next to serif words looks wide)
+          const sp = wrap && wi > 0 ? wrap.cloneNode(false) : document.createTextNode(' ');
+          if (sp.nodeType === 1) sp.textContent = ' ';
+          el.appendChild(sp);
+        }
+        first = false;
+        const w = document.createElement('span');
+        w.className = 'w';
+        w.setAttribute('aria-hidden', 'true');
+        const host = wrap ? w.appendChild(wrap.cloneNode(false)) : w;
+        (by === 'chars' ? [...word] : [word]).forEach(t => {
+          const u = document.createElement('span');
+          u.className = 'u';
+          u.textContent = t;
+          u.style.setProperty('--i', i++);
+          host.appendChild(u);
+        });
+        el.appendChild(w);
+      });
+      if (words.length) prevTrail = /\s$/.test(text);
+      else if (/\s/.test(text)) prevTrail = true;
+    });
+    return i;
+  }
+
+  /* Decoding-text effect. Resolves when done. */
+  function scramble(el, text = el.textContent, { duration = 1200, chars = '!<>-_\\/[]{}=+*^?#01' } = {}) {
+    if (reduce) { el.textContent = text; return Promise.resolve(); }
+    return new Promise(res => {
+      const start = performance.now();
+      const tick = now => {
+        const p = clamp((now - start) / duration, 0, 1);
+        const n = Math.floor(text.length * p);
+        let out = text.slice(0, n);
+        for (let k = n; k < text.length; k++) {
+          out += text[k] === ' ' ? ' ' : chars[(Math.random() * chars.length) | 0];
+        }
+        el.textContent = out;
+        p < 1 ? requestAnimationFrame(tick) : res();
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  /* Counts el up to data-to (or `to`), with data-prefix / data-suffix / data-decimals. */
+  function countUp(el, to = +el.dataset.to, opts = {}) {
+    const {
+      duration = 1600,
+      decimals = +(el.dataset.decimals || 0),
+      prefix = el.dataset.prefix || '',
+      suffix = el.dataset.suffix || '',
+    } = opts;
+    const fmt = v => prefix + v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+    if (reduce) { el.textContent = fmt(to); return; }
+    const start = performance.now();
+    const tick = now => {
+      const p = clamp((now - start) / duration, 0, 1);
+      el.textContent = fmt(to * ease(p));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* Types chat bubbles into `box` one after another.
+     messages: [{ from: 'user' | 'ai', text: '...', label?: 'Arya' }] */
+  async function typeChat(box, messages, { speed = 16, gap = 450 } = {}) {
+    for (const m of messages) {
+      const b = document.createElement('div');
+      b.className = 'msg ' + (m.from || 'user');
+      if (m.label) {
+        const l = document.createElement('span');
+        l.className = 'msg-label';
+        l.textContent = m.label;
+        b.appendChild(l);
+      }
+      const t = document.createElement('span');
+      t.className = 'msg-text';
+      b.appendChild(t);
+      box.appendChild(b);
+      requestAnimationFrame(() => b.classList.add('in'));
+      if (reduce) { t.textContent = m.text; continue; }
+      b.classList.add('typing');
+      for (let k = 1; k <= m.text.length; k++) {
+        t.textContent = m.text.slice(0, k);
+        await sleep(m.text[k - 1] === ' ' ? speed * 0.5 : speed);
+      }
+      b.classList.remove('typing');
+      await sleep(gap);
+    }
+  }
+
+  /* 3D tilt toward the pointer; also sets --mx/--my (%) for a spotlight gradient. */
+  function tilt(el, max = 10) {
+    if (reduce) return;
+    el.style.transformStyle = 'preserve-3d';
+    el.style.transition = 'transform .25s ease-out';
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateX(${(-y * max).toFixed(2)}deg) rotateY(${(x * max).toFixed(2)}deg)`;
+      el.style.setProperty('--mx', ((x + 0.5) * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', ((y + 0.5) * 100).toFixed(1) + '%');
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  }
+
+  /* Element drifts toward the pointer while hovered. */
+  function magnetic(el, strength = 0.3) {
+    if (reduce) return;
+    el.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1)';
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - r.left - r.width / 2) * strength;
+      const dy = (e.clientY - r.top - r.height / 2) * strength;
+      el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  }
+
+  /* Sets --px / --py (0..1) on `target` from the pointer position in the viewport. */
+  function pointerVars(target = document.documentElement) {
+    target.style.setProperty('--px', 0.5);
+    target.style.setProperty('--py', 0.5);
+    addEventListener('pointermove', e => {
+      target.style.setProperty('--px', (e.clientX / innerWidth).toFixed(3));
+      target.style.setProperty('--py', (e.clientY / innerHeight).toFixed(3));
+    }, { passive: true });
+  }
+
+  /* Sets --scroll (0..1, whole page) on :root and --p (0..1, section progress
+     through the viewport) on every [data-scrub] element. */
+  function scrollVars() {
+    const secs = [...document.querySelectorAll('[data-scrub]')];
+    const root = document.documentElement;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const max = root.scrollHeight - innerHeight;
+      root.style.setProperty('--scroll', max > 0 ? (scrollY / max).toFixed(4) : 0);
+      secs.forEach(s => {
+        const r = s.getBoundingClientRect();
+        s.style.setProperty('--p', clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1).toFixed(4));
+      });
+    };
+    const req = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
+    update();
+  }
+
+  /* Particle field on a <canvas> (size it with CSS). Pointer pushes particles away;
+     near neighbours get linked. color is an "r,g,b" string. */
+  function particles(canvas, { count = 80, color = '255,255,255', link = 120, repel = 140, speed = 0.35 } = {}) {
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0;
+    const mouse = { x: -9999, y: -9999 };
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    addEventListener('resize', resize);
+    addEventListener('pointermove', e => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    }, { passive: true });
+    const pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * speed, vy: (Math.random() - 0.5) * speed,
+      r: Math.random() * 1.6 + 0.4,
+    }));
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of pts) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < repel && d > 0) { p.vx += (dx / d) * 0.08; p.vy += (dy / d) * 0.08; }
+        p.vx = p.vx * 0.985 + (Math.random() - 0.5) * 0.02;
+        p.vy = p.vy * 0.985 + (Math.random() - 0.5) * 0.02;
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx); }
+        if (p.x > w) { p.x = w; p.vx = -Math.abs(p.vx); }
+        if (p.y < 0) { p.y = 0; p.vy = Math.abs(p.vy); }
+        if (p.y > h) { p.y = h; p.vy = -Math.abs(p.vy); }
+      }
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < link) {
+            ctx.strokeStyle = `rgba(${color},${((1 - d / link) * 0.28).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+      }
+      ctx.fillStyle = `rgba(${color},.85)`;
+      for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+      if (!reduce) requestAnimationFrame(frame);
+    };
+    frame();
+  }
+
+  /* Drag (or hover with a mouse) to move the before/after divider: sets --cut on el. */
+  function compare(el) {
+    let down = false;
+    const set = x => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--cut', clamp(((x - r.left) / r.width) * 100, 0, 100).toFixed(2) + '%');
+    };
+    el.addEventListener('pointerdown', e => { down = true; el.setPointerCapture(e.pointerId); set(e.clientX); });
+    el.addEventListener('pointermove', e => { if (down || e.pointerType === 'mouse') set(e.clientX); });
+    el.addEventListener('pointerup', () => { down = false; });
+    el.addEventListener('pointercancel', () => { down = false; });
+  }
+
+  /* Measures every svg [data-draw] path and sets --len, so CSS can draw it in. */
+  function prepPaths(root = document) {
+    root.querySelectorAll('[data-draw]').forEach(p => {
+      if (typeof p.getTotalLength === 'function') p.style.setProperty('--len', Math.ceil(p.getTotalLength()));
+    });
+  }
+
+  return { reduce, sleep, ease, clamp, reveal, split, scramble, countUp, typeChat, tilt, magnetic, pointerVars, scrollVars, particles, compare, prepPaths };
+})();
+
+history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+
+document.querySelectorAll('[data-split]').forEach(el => FX.split(el));
+FX.prepPaths();
+FX.reveal('[data-reveal]');
+FX.reveal('[data-split]', { threshold: 0.35 });
+FX.pointerVars();
+FX.scrollVars();
+FX.particles(document.getElementById('field'), { count: innerWidth < 700 ? 45 : 95, color: '57,255,136', link: 130 });
+
+// hero: decode line one on load
+const l1 = document.querySelector('.l1');
+const l1Text = l1.textContent;
+l1.textContent = '\u00a0';
+setTimeout(() => FX.scramble(l1, l1Text, { duration: 1100 }), 200);
+// above the fold runs on a timeline, not on scroll triggers
+setTimeout(() => document.querySelector('.l2').classList.add('in'), 650);
+setTimeout(() => document.querySelector('.hero .sub').classList.add('in'), 1100);
+
+// SLOT: chat replay messages below (3-5, trimmed, English)
+const chat = document.getElementById('chat');
+let chatPlayed = false;
+document.querySelector('.term').addEventListener('reveal', () => {
+  if (chatPlayed) return; chatPlayed = true;
+  FX.typeChat(chat, [
+    { from: 'user', label: 'Arya', text: 'Make me a flex mode skill: turn my conversation into a visual website with awesome animation. Always ask what to highlight. All in English.' },
+    { from: 'ai', label: 'Claude', text: "Before I build: WhatsApp Status and X can't play a website. You'll post a capture, so let's design for that." },
+    { from: 'user', label: 'Arya', text: "Output is just the web. I'll capture it from my iPhone." },
+    { from: 'ai', label: 'Claude', text: "Then I'll serve it to your phone with a QR code and size it for the screen..." },
+    { from: 'user', label: 'Arya', text: "Forget the iPhone size. Just build the website. Period." },
+  ], { speed: 14, gap: 500 });
+});
+
+// numbers
+document.getElementById('nums').addEventListener('reveal', () => {
+  document.querySelectorAll('#nums .v').forEach((v, i) => setTimeout(() => FX.countUp(v, +v.dataset.to, { duration: 1400 }), i * 150));
+});
+
+// flow nodes placed along the path
+const flow = document.getElementById('flow');
+const path = document.getElementById('flowPath');
+const steps = [
+  ['Say "flex"', 'at the end of any chat'],
+  ['Pick the highlight', 'from 3 it pulls out'],
+  ['Auto-redact', 'names, money, keys'],
+  ['Build the page', 'on one of 5 templates'],
+  ['Open & capture', 'for Status or X'],
+];
+const L = path.getTotalLength();
+const nodes = steps.map(([t, d], i) => {
+  const pt = path.getPointAtLength(L * (i / (steps.length - 1)));
+  const n = document.createElement('div');
+  n.className = 'node ' + (i % 2 ? 'down' : 'up');
+  n.style.left = (pt.x / 1000 * 100) + '%';
+  n.style.top = (pt.y / 240 * 100) + '%';
+  const dot = document.createElement('span'); dot.className = 'dot';
+  const txt = document.createElement('span'); txt.className = 'txt';
+  const b = document.createElement('b'); b.textContent = t;
+  txt.append(b, d);
+  n.append(dot, txt);
+  flow.appendChild(n);
+  return n;
+});
+flow.addEventListener('reveal', () => nodes.forEach((n, i) => setTimeout(() => n.classList.add('on'), FX.reduce ? 0 : 200 + i * 420)));
+
+// pointer toys
+document.querySelectorAll('.card').forEach(c => FX.tilt(c, 9));
+const replay = document.getElementById('replay');
+FX.magnetic(replay, 0.35);
+replay.addEventListener('click', () => { scrollTo(0, 0); setTimeout(() => location.reload(), 60); });
+</script>
+</body>
+</html>

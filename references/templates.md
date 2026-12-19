@@ -1,6 +1,6 @@
 # Templates
 
-Four templates in `templates/`, each a finished, tested page built on Arya's design system
+Five templates in `templates/`, each a finished, tested page built on Arya's design system
 (arya-taste). Each one is a locked commitment: a real reference, a palette rule, named
 typefaces, a texture and a motion language. That's what keeps the flexes recognisably
 Arya's across posts. You fill the slots; you don't redesign.
@@ -15,6 +15,10 @@ Match the template to the *shape* of the highlight, not to the topic.
 | **Hazard Zine** | `hazard-zine.html` | photocopied punk flyer on a construction hoarding | a hot take, a pushback, a decision, "the AI told me no", a contrarian lesson |
 | **Feature Spread** | `feature-spread.html` | exhibition-catalogue essay on uncoated stock | a lesson, a reflection, a quotable line, "what I learned" |
 | **Showa Poster** | `showa-poster.html` | 1970s Japanese railway travel poster × Showa matchbox label | a journey, a step-by-step route, a milestone, "from A to B" |
+| **Neon Terminal** | `neon-terminal.html` | a phosphor-green terminal session from a late-night build, replayed | a coding session, an automation, agents, "I built this in one chat" |
+
+Mission Report and Neon Terminal overlap (both suit technical builds): use Mission Report when
+the proof is numbers or a launch, Neon Terminal when the proof is the chat itself.
 
 Tie-break: read the last lines of `~/Documents/flex/log.md`. If the last two flexes used the
 same template, choose the next-best fit instead, so the feed rotates.
@@ -42,7 +46,7 @@ These come from arya-taste and are why the templates don't look AI-made:
 - **Ground**: never plain white. The paper, grain and halftone layers stay.
 - **Layout**: the asymmetry stays (5/7 splits, offset slips, vertical columns). Don't centre things.
 - **Motion**: each template has one motion language (eased print registration, stepped zine
-  cuts, restrained editorial reveals, mechanical boot). Don't mix them. Above-the-fold
+  cuts, restrained editorial reveals, mechanical boot, terminal decode and typing). Don't mix them. Above-the-fold
   animation runs on a load timeline, not scroll triggers. `prefers-reduced-motion` keeps
   every element visible.
 
