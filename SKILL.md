@@ -76,7 +76,7 @@ what you changed in the final message so he can put anything back.
 
 ### 4. Pick a template
 
-The visuals come from Arya's design system (arya-taste), packaged as five tested templates in
+The visuals come from Arya's design system (arya-taste), packaged as seven tested templates in
 `templates/`. Read `references/templates.md` and pick the one that fits the *shape* of the
 highlight:
 
@@ -85,6 +85,8 @@ highlight:
 - **Feature Spread** (editorial catalogue essay): lessons, reflections, a quotable line
 - **Showa Poster** (1970s Japanese railway poster): journeys, routes, milestones
 - **Neon Terminal** (phosphor-green terminal session): coding sessions, agents, "built in one chat"
+- **Axonometric** (exploded Swiss technical drawing, CSS 3D): systems, stacks, "what's inside"
+- **Riso Stack** (riso zine taken apart on a cutting mat, WebGL): a whole session as pages; the best screen recording
 
 Don't run arya-taste's own three-question intake. The templates already made those choices,
 and this skill asks only one question.

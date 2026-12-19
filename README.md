@@ -19,7 +19,7 @@ chat and asks which one to show. You answer, and it builds the page.
 
 ## Templates
 
-Five tested, self-contained templates. Each one is a fixed design choice (a real reference
+Seven tested, self-contained templates. Each one is a fixed design choice (a real reference
 object, a palette rule, named typefaces, a texture and its own way of moving), so posts look
 like one series rather than random AI pages.
 
@@ -30,6 +30,8 @@ like one series rather than random AI pages.
 | `feature-spread.html` | exhibition-catalogue essay on uncoated stock | lessons, reflections |
 | `showa-poster.html` | 1970s Japanese railway travel poster | journeys, routes, milestones |
 | `neon-terminal.html` | a phosphor-green terminal session, replayed | coding sessions, agents, "built in one chat" |
+| `axonometric.html` | exploded drawing from a 1960s Swiss service manual (CSS 3D) | systems, stacks, "what's inside" |
+| `riso-stack.html` | two-colour riso zine taken apart on a cutting mat (WebGL) | a whole session as pages; best screen recording |
 
 Open any file in `templates/` in a browser to see it with sample content.
 
@@ -49,5 +51,6 @@ templates' outro sections to use your own.
 ```
 SKILL.md                  the workflow Claude follows
 references/templates.md   choosing and filling templates, content limits, checklist
-templates/*.html          the five templates (no build step, no dependencies beyond Google Fonts)
+templates/*.html          the seven templates (no build step, no dependencies beyond Google Fonts;
+                          riso-stack.html carries OGL inlined, Unlicense)
 ```

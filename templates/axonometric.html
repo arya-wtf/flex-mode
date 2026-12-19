@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!--
+  FLEX TEMPLATE · AXONOMETRIC
+  Built on arya-taste · style: Swiss (technical-drawing branch) · texture: drafting grid + paper grain
+
+  Reference:  an exploded axonometric drawing from a 1960s Swiss service manual: one object,
+              taken apart into numbered parts, leader lines to a legend, a title block in the corner
+  Palette:    drafting paper #e4e0d4, sheet card #f4f1e8, card edge #d6cfbd, ink #141414;
+              one signal red #e8421c only for the active part, its leader line and the closing words
+  Type:       Schibsted Grotesk (display 800, body 400/600) / Geist Mono (labels, numbers, title block)
+  Motion:     mechanical assembly. On load the parts drop and seat one by one; scrolling lifts them
+              apart (pure CSS 3D, no WebGL), leader lines draw to the legend, then each part in turn
+              turns to face the viewer. Drag turns the whole drawing. Nothing fades for no reason.
+  Best for:   anything that has layers or parts: a system, a stack, a process with stages,
+              "what's inside this thing I built", a before/after told as layers
+
+  HOW TO USE
+  - Edit only what is marked SLOT. There are exactly 5 parts (sheets); the legend <li> N and
+    the .sheet[data-part=N] tell the same part. Part 1 is the bottom sheet, part 5 the top (cover).
+  - Sheets are small (400 × 272 px): keep sheet text short. Chat sheet: 3 turns, each ≤ 22 words.
+    Critique sheet: 3–4 rows, each side ≤ 4 words. Numbers sheet: exactly 4. Steps sheet: 4–5 steps,
+    each ≤ 2 words. Legend detail lines: ≤ 18 words.
+  - A part you don't need can be swapped for another kind (any sheet can hold a list, a quote or a
+    number), but keep 5 sheets: the explode and the timings are tuned for five.
+  - Allowed variation per run: accent #1f5fd6 (drafting blue) instead of red; mirror the rig
+    (data-mirror="1" on .pin turns it the other way).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SLOT: page title = headline -->
+<title>3 messages in. A Claude skill out.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+[data-world="axo"]{
+  --paper:#e4e0d4;--sheet:#f4f1e8;--edge:#d6cfbd;--edge2:#c7bfaa;--ink:#141414;--ink-dim:rgba(20,20,20,.62);
+  --line:rgba(20,20,20,.16);--grid:rgba(20,20,20,.07);--accent:#e8421c;
+  --font-display:'Schibsted Grotesk','Helvetica Neue',Helvetica,sans-serif;--font-mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;color:var(--ink);background:var(--paper);font-family:var(--font-display);
+  min-height:100dvh;overflow-x:clip;-webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#e4e0d4}
+::selection{background:var(--ink);color:var(--paper)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mono{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ------------------------------------------------ the pinned drawing */
+.assembly{position:relative;height:640vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;
+  padding:clamp(18px,3vh,32px) clamp(20px,4vw,56px);overflow:hidden}
+.pin::before{content:"";position:absolute;inset:12px;border:1px solid var(--line);pointer-events:none}
+.reg{position:absolute;width:18px;height:18px;pointer-events:none}
+.reg::before,.reg::after{content:"";position:absolute;background:var(--ink);opacity:.5}
+.reg::before{left:8px;top:0;width:1px;height:18px}.reg::after{top:8px;left:0;height:1px;width:18px}
+.reg.tl{left:3px;top:3px}.reg.tr{right:3px;top:3px}.reg.bl{left:3px;bottom:3px}.reg.br{right:3px;bottom:3px}
+
+.copy{grid-column:1/span 6;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0;position:relative;z-index:3;padding:8px 0 4px}
+.folio{display:flex;gap:18px;color:var(--ink-dim)}
+.folio b{color:var(--ink);font-weight:500}
+h1{font-weight:800;font-size:min(4.9vw,8.2vh,86px);line-height:.94;letter-spacing:-.035em;margin-top:2.2vh}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+h1 .ln>span{display:block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+.on h1 .ln>span{transform:none}
+.on h1 .ln:nth-child(2)>span{transition-delay:.12s}
+h1 .dot{color:var(--accent)}
+.sub{max-width:44ch;margin-top:2vh;font-size:min(16px,2.2vh);line-height:1.45;color:var(--ink-dim);opacity:0;transform:translateY(10px);transition:opacity .9s .5s,transform .9s .5s var(--ease)}
+.on .sub{opacity:1;transform:none}
+
+.legend{max-width:440px;list-style:none;display:flex;flex-direction:column-reverse;border-bottom:1px solid var(--ink);margin-top:2vh}
+.legend li{display:grid;grid-template-columns:44px 1fr 28px;align-items:baseline;column-gap:10px;padding:min(10px,1.4vh) 0;border-top:1px solid var(--line);cursor:pointer;
+  opacity:0;transform:translateX(-14px);transition:opacity .5s,transform .6s var(--ease),color .3s}
+.legend.show li{opacity:1;transform:none}
+.legend li .n{font-family:var(--font-mono);font-size:12px;color:var(--ink-dim)}
+.legend li .t{font-weight:600;font-size:min(17px,2.4vh);letter-spacing:-.01em}
+.legend li .tick{justify-self:end;width:22px;height:1px;background:var(--ink);align-self:center}
+.legend li .d{grid-column:2/3;font-size:min(14px,2vh);line-height:1.4;color:var(--ink-dim);max-height:0;overflow:hidden;transition:max-height .5s var(--ease),margin .5s var(--ease)}
+.legend li.act .n,.legend li.act .t{color:var(--accent)}
+.legend li.act .tick{background:var(--accent)}
+.legend li.act .d{max-height:4.4em;margin-top:4px}
+
+/* the 3D drawing */
+.viewport{grid-column:6/-1;grid-row:1;position:relative;perspective:2400px;perspective-origin:50% 35%;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.viewport.drag{cursor:grabbing}
+.scaler{position:absolute;left:56%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.rig{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.ground{position:absolute;width:1500px;height:1500px;left:-750px;top:-750px;transform:translateZ(-3px);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(rgba(20,20,20,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.1) 1px,transparent 1px);
+  background-size:20px 20px,20px 20px,100px 100px,100px 100px;background-position:-1px -1px;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 22%,transparent 62%);mask-image:radial-gradient(circle at 50% 50%,#000 22%,transparent 62%)}
+.sh{position:absolute;width:400px;height:272px;left:-200px;top:-136px;background:rgba(30,26,18,.55);border-radius:2px;transform:translateZ(-2px)}
+.sheet{position:absolute;width:400px;height:272px;left:-200px;top:-136px;transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:var(--sheet);overflow:hidden;padding:18px 20px;border-radius:1px;
+  box-shadow:inset 0 0 0 1px rgba(20,20,20,.12)}
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+.cast{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(30,26,18,.5);pointer-events:none;z-index:4}
+.dim{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none;z-index:5}
+.edge{position:absolute;background:var(--edge)}
+.e-b{left:0;top:100%;width:100%;height:7px;transform-origin:0 0;transform:rotateX(-90deg);background:var(--edge2)}
+.e-t{left:0;top:0;width:100%;height:7px;transform-origin:0 0;transform:rotateX(-90deg)}
+.e-r{left:100%;top:0;width:7px;height:100%;transform-origin:0 0;transform:rotateY(90deg)}
+.e-l{left:0;top:0;width:7px;height:100%;transform-origin:0 0;transform:rotateY(90deg);background:var(--edge2)}
+.foot{position:absolute;left:20px;right:20px;bottom:14px;display:flex;justify-content:space-between;padding-top:7px;border-top:1px solid var(--line);color:var(--ink-dim)}
+.foot.mono{font-size:9px}
+.mk{position:absolute;width:2px;height:2px}
+.mk.a{left:0;top:0}.mk.b{right:0;top:0}.mk.c{left:0;bottom:0}.mk.d{right:0;bottom:0}
+
+/* what is printed on each sheet */
+.sh-hd{position:relative;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid var(--ink)}
+.sh-hd .mono{font-size:10px}
+.sh-hd .pn{font-family:var(--font-mono);font-size:10px;color:var(--accent)}
+.chat{position:relative;display:grid;gap:8px}
+.msg{display:grid;grid-template-columns:54px 1fr;gap:8px;font-size:11.5px;line-height:1.35}
+.msg .who{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim);padding-top:1px}
+.msg.ai p{border-left:2px solid var(--ink);padding-left:8px}
+.fix{position:relative;display:grid;gap:0}
+.fix div{display:grid;grid-template-columns:1fr 22px 1fr;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fix s{color:var(--ink-dim);text-decoration-thickness:1.5px;text-decoration-color:var(--accent)}
+.fix i{font-style:normal;font-family:var(--font-mono);font-size:11px;color:var(--ink-dim)}
+.fix b{font-weight:600}
+.nums{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.nums div{padding:6px 0 8px;border-bottom:1px solid var(--line)}
+.nums div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px}
+.nums div:nth-child(even){padding-left:14px}
+.nums b{display:block;font-weight:800;font-size:50px;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.nums span{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-dim)}
+.flow{position:relative;display:flex;justify-content:space-between;align-items:flex-start;margin-top:34px}
+.flow::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:1px;background:var(--ink)}
+.flow div{position:relative;display:grid;justify-items:center;gap:10px;width:64px;text-align:center}
+.flow div::before{content:attr(data-n);display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--ink);border-radius:50%;background:var(--sheet);font-family:var(--font-mono);font-size:10px}
+.flow div:last-child::before{background:var(--ink);color:var(--sheet)}
+.flow span{font-size:12px;font-weight:600;line-height:1.15}
+.flow-note{position:relative;margin-top:34px;font-size:12px;color:var(--ink-dim);max-width:30ch}
+.cover{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.cover .big{font-weight:800;font-size:64px;line-height:.86;letter-spacing:-.05em}
+.cover .big em{font-style:normal;color:var(--accent)}
+.cover .ft{display:flex;justify-content:space-between;align-items:end;border-top:1px solid var(--ink);padding-top:8px}
+
+.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.leaders path{fill:none;stroke:var(--ink);stroke-width:1}
+.leaders circle{fill:var(--ink)}
+.leaders .act path{stroke:var(--accent)}.leaders .act circle{fill:var(--accent)}
+
+.tblock{position:absolute;right:clamp(20px,4vw,56px);bottom:clamp(18px,3vh,32px);z-index:3;display:grid;grid-template-columns:auto auto;border:1px solid var(--ink);background:var(--paper);
+  opacity:0;transition:opacity .8s 1.6s}
+.on .tblock{opacity:1}
+.tblock div{padding:5px 10px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.tblock div:nth-child(2n){border-right:0}
+.tblock div:nth-last-child(-n+2){border-bottom:0}
+.tblock .mono{font-size:9.5px}
+.tblock .k{color:var(--ink-dim)}
+.hint{position:absolute;left:46%;bottom:clamp(22px,3.4vh,38px);z-index:3;color:var(--ink-dim);opacity:0;transition:opacity .8s 2s}
+.on .hint{opacity:1}
+.hint.gone{opacity:0;transition-delay:0s}
+
+/* ------------------------------------------------ outro */
+.outro{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:18vh clamp(20px,4vw,56px) 6vh;border-top:1px solid var(--ink)}
+.outro .lbl{grid-column:1/span 3;color:var(--ink-dim)}
+.outro h2{grid-column:4/-1;font-weight:800;font-size:clamp(44px,7.4vw,124px);line-height:.92;letter-spacing:-.045em}
+.outro h2 em{font-style:normal;color:var(--accent)}
+.outro .row{grid-column:4/-1;display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin-top:6vh}
+.outro .handle{font-weight:600;font-size:22px}
+.outro button{appearance:none;border:1px solid var(--ink);background:none;color:var(--ink);padding:10px 16px;cursor:pointer;font:500 12px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
+.outro button:hover{background:var(--ink);color:var(--paper)}
+.colophon{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14vh;padding-top:12px;border-top:1px solid var(--line);color:var(--ink-dim)}
+
+@media (max-width:860px){
+  .pin{grid-template-rows:auto 1fr;row-gap:8px}
+  .copy{grid-column:1/-1;grid-row:1}
+  h1{font-size:min(10vw,6.4vh)}
+  .sub{display:none}
+  .legend li{display:none}
+  .legend li.act{display:grid}
+  .viewport{grid-column:1/-1;grid-row:2}
+  .leaders,.tblock{display:none}
+  .hint{left:auto;right:24px}
+  .outro .lbl,.outro h2,.outro .row{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  h1 .ln>span,.sub,.legend li,.tblock,.hint{transition:none!important}
+}
+</style>
+</head>
+<body data-world="axo">
+<div class="grain" aria-hidden="true"></div>
+
+<section class="assembly" id="assembly">
+  <div class="pin" id="pin">
+    <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+
+    <div class="copy">
+      <div>
+        <!-- SLOT: folio (figure label + date) -->
+        <p class="folio mono"><b>Fig. 01</b><span>Exploded view</span><span>Dec 19, 2026</span></p>
+        <!-- SLOT: headline in 2 lines (.ln); the red full stop is optional -->
+        <h1><span class="ln"><span>3 messages in.</span></span><span class="ln"><span>A Claude skill out<span class="dot">.</span></span></span></h1>
+        <!-- SLOT: subline -->
+        <p class="sub">I described a "flex mode" in two lines. Claude pushed back, asked one question, and built the skill that made the page you're looking at.</p>
+      </div>
+      <!-- SLOT: legend, one <li> per part, bottom sheet first (it is drawn bottom-up, like a drawing's parts list). .t = part name (≤ 3 words), .d = detail (≤ 18 words) -->
+      <ol class="legend" id="legend">
+        <li data-part="1"><span class="n">01</span><span class="t">The brief</span><span class="tick"></span><span class="d">Two lines, no spec. Just what I wanted to post and how I'd use it.</span></li>
+        <li data-part="2"><span class="n">02</span><span class="t">The critique</span><span class="tick"></span><span class="d">Before writing a line, Claude argued with the idea. Four things changed.</span></li>
+        <li data-part="3"><span class="n">03</span><span class="t">The numbers</span><span class="tick"></span><span class="d">Small inputs from me, a whole new habit out.</span></li>
+        <li data-part="4"><span class="n">04</span><span class="t">The run</span><span class="tick"></span><span class="d">From "flex" to a finished page in five moves.</span></li>
+        <li data-part="5"><span class="n">05</span><span class="t">The result</span><span class="tick"></span><span class="d">A skill that turns any chat into a page like this one.</span></li>
+      </ol>
+    </div>
+
+    <div class="viewport" id="vp" aria-label="An exploded drawing of the five parts. Drag to turn it.">
+      <div class="scaler" id="scaler">
+        <div class="rig" id="rig">
+          <div class="ground"></div>
+          <i class="sh"></i><i class="sh"></i><i class="sh"></i><i class="sh"></i><i class="sh"></i>
+
+          <!-- PART 1 (bottom) · SLOT: chat, 3 turns, each ≤ 22 words -->
+          <div class="sheet" data-part="1"><div class="face">
+            <div class="sh-hd"><span class="mono">The brief</span><span class="pn">01</span></div>
+            <div class="chat">
+              <div class="msg"><span class="who">Arya</span><p>Make me a flex mode skill: turn my conversation into a visual website. Always ask what to highlight.</p></div>
+              <div class="msg ai"><span class="who">Claude</span><p>Before I build: WhatsApp Status and X can't play a website. You'll post a capture, so let's design for that.</p></div>
+              <div class="msg"><span class="who">Arya</span><p>Forget the iPhone size. Just build the website. Period.</p></div>
+            </div>
+            <p class="foot mono"><span>Part 01 of 05</span><span>Flex mode · Fig. 01</span></p><i class="cast"></i><i class="dim"></i></div>
+            <i class="edge e-b"></i><i class="edge e-t"></i><i class="edge e-r"></i><i class="edge e-l"></i>
+            <i class="mk a"></i><i class="mk b"></i><i class="mk c"></i><i class="mk d"></i>
+          </div>
+
+          <!-- PART 2 · SLOT: critique rows, struck idea → what replaced it, each side ≤ 4 words -->
+          <div class="sheet" data-part="2"><div class="face">
+            <div class="sh-hd"><span class="mono">The critique</span><span class="pn">02</span></div>
+            <div class="fix">
+              <div><s>post a website</s><i>→</i><b>made to be captured</b></div>
+              <div><s>post the raw chat</s><i>→</i><b>auto-redacted first</b></div>
+              <div><s>"look, I used AI"</s><i>→</i><b>one highlight a run</b></div>
+              <div><s>random styles</s><i>→</i><b>7 locked templates</b></div>
+            </div>
+            <p class="foot mono"><span>Part 02 of 05</span><span>Flex mode · Fig. 01</span></p><i class="cast"></i><i class="dim"></i></div>
+            <i class="edge e-b"></i><i class="edge e-t"></i><i class="edge e-r"></i><i class="edge e-l"></i>
+            <i class="mk a"></i><i class="mk b"></i><i class="mk c"></i><i class="mk d"></i>
+          </div>
+
+          <!-- PART 3 · SLOT: exactly 4 real numbers with labels (≤ 4 words) -->
+          <div class="sheet" data-part="3"><div class="face">
+            <div class="sh-hd"><span class="mono">The numbers</span><span class="pn">03</span></div>
+            <div class="nums">
+              <div><b>3</b><span>messages from me</span></div>
+              <div><b>1</b><span>question every run</span></div>
+              <div><b>7</b><span>templates</span></div>
+              <div><b>0</b><span>lines of code by me</span></div>
+            </div>
+            <p class="foot mono"><span>Part 03 of 05</span><span>Flex mode · Fig. 01</span></p><i class="cast"></i><i class="dim"></i></div>
+            <i class="edge e-b"></i><i class="edge e-t"></i><i class="edge e-r"></i><i class="edge e-l"></i>
+            <i class="mk a"></i><i class="mk b"></i><i class="mk c"></i><i class="mk d"></i>
+          </div>
+
+          <!-- PART 4 · SLOT: 4–5 steps, each ≤ 2 words, plus one note line -->
+          <div class="sheet" data-part="4"><div class="face">
+            <div class="sh-hd"><span class="mono">The run</span><span class="pn">04</span></div>
+            <div class="flow">
+              <div data-n="1"><span>Say "flex"</span></div>
+              <div data-n="2"><span>Pick the highlight</span></div>
+              <div data-n="3"><span>Auto-redact</span></div>
+              <div data-n="4"><span>Build the page</span></div>
+              <div data-n="5"><span>Capture</span></div>
+            </div>
+            <p class="flow-note">Names, money and keys come out before anything goes public.</p>
+            <p class="foot mono"><span>Part 04 of 05</span><span>Flex mode · Fig. 01</span></p><i class="cast"></i><i class="dim"></i></div>
+            <i class="edge e-b"></i><i class="edge e-t"></i><i class="edge e-r"></i><i class="edge e-l"></i>
+            <i class="mk a"></i><i class="mk b"></i><i class="mk c"></i><i class="mk d"></i>
+          </div>
+
+          <!-- PART 5 (top, the cover) · SLOT: 2–3 short lines, <em> on the result -->
+          <div class="sheet" data-part="5"><div class="face">
+            <div class="cover">
+              <div class="sh-hd" style="margin-bottom:0"><span class="mono">Flex mode</span><span class="pn">05</span></div>
+              <p class="big">3 messages.<br><em>1 skill.</em></p>
+              <div class="ft"><span class="mono">@aryaprada</span><span class="mono">Claude Code</span></div>
+            </div>
+            <i class="dim"></i></div>
+            <i class="edge e-b"></i><i class="edge e-t"></i><i class="edge e-r"></i><i class="edge e-l"></i>
+            <i class="mk a"></i><i class="mk b"></i><i class="mk c"></i><i class="mk d"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+
+    <!-- SLOT: title block values (handle, date) -->
+    <div class="tblock">
+      <div class="mono k">Drawn by</div><div class="mono">@aryaprada</div>
+      <div class="mono k">Date</div><div class="mono">19.12.2026</div>
+      <div class="mono k">Parts</div><div class="mono">5 · 1 chat</div>
+    </div>
+    <p class="hint mono" id="hint">Scroll to take it apart · Drag to turn</p>
+  </div>
+</section>
+
+<section class="outro">
+  <p class="lbl mono">06 / So</p>
+  <!-- SLOT: closing line (<em> the last 2–3 words) -->
+  <h2>Your chats are proof of work. <em>Show them.</em></h2>
+  <div class="row">
+    <span class="handle">@aryaprada</span>
+    <button type="button" id="again">↑ Reassemble</button>
+  </div>
+  <p class="colophon mono"><span>Set in Schibsted Grotesk &amp; Geist Mono</span><span>Drawn in CSS 3D</span><span>Made with flex mode · Claude Code</span></p>
+</section>
+
+<script>
+(() => {
+  'use strict';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const back = (t) => { t = clamp(t, 0, 1); const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+  const pin = $('#pin'), vp = $('#vp'), scaler = $('#scaler'), rig = $('#rig'), section = $('#assembly');
+  const sheets = $$('.sheet', rig), shadows = $$('.sh', rig), items = $$('#legend li'), legend = $('#legend');
+  const svg = $('#leaders'), hint = $('#hint');
+  const N = sheets.length, W = 400, H = 272;
+  const mirror = pin.dataset.mirror === '1' ? -1 : 1;
+  const LIGHT = [0.42, 0.58];            // shadow offset per px of height, in the drawing's own plane
+
+  // leader lines
+  const NS = 'http://www.w3.org/2000/svg';
+  const leads = items.map(() => {
+    const g = document.createElementNS(NS, 'g');
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('pathLength', '1'); p.style.strokeDasharray = '1';
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '2.5');
+    g.append(p, c); svg.append(g); return { g, p, c };
+  });
+
+  // state
+  let rx = 56, rz = -38 * mirror, vz = 0, dragging = false, lastX = 0, lastY = 0, k = 1;
+  const t0 = performance.now();
+  let started = false, startAt = 0;
+  const focus = new Float32Array(N);    // eased 0..1 per sheet
+
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    k = clamp(Math.min(r.width / 660, r.height / 790), .45, 1.2);
+    scaler.style.transform = `scale(${k})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  // scroll progress through the pinned section
+  function progress() {
+    const r = section.getBoundingClientRect();
+    return clamp(-r.top / (r.height - innerHeight), 0, 1);
+  }
+
+  // drag to turn
+  vp.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; vz = 0; vp.classList.add('drag'); vp.setPointerCapture(e.pointerId); hint.classList.add('gone'); });
+  vp.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+    rz += dx * .28; vz = dx * .28; rx = clamp(rx - dy * .18, 28, 74);
+  });
+  const end = () => { dragging = false; vp.classList.remove('drag'); };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  // legend click: jump to that part's moment
+  const FOCUS_FROM = .36;
+  items.forEach((li, i) => li.addEventListener('click', () => {
+    const y = section.offsetTop + (FOCUS_FROM + (i + .5) / N * (1 - FOCUS_FROM)) * (section.offsetHeight - innerHeight);
+    scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
+  }));
+  $('#again').addEventListener('click', () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }));
+
+  function frame(now) {
+    const p = progress();
+    const e = RM ? Math.max(smooth(p / .3), .0) : smooth((p - .03) / .27);   // how far apart
+    // which part faces the viewer
+    const fp = (p - FOCUS_FROM) / (1 - FOCUS_FROM) * N;
+    let act = -1;
+    for (let i = 0; i < N; i++) {
+      const t = fp - i;
+      const target = (t > 0 && t < 1) ? smooth(t / .22) * (1 - smooth((t - .8) / .2)) : 0;
+      if (t > 0 && t < 1) act = i;
+      focus[i] = RM ? target : lerp(focus[i], target, .12);
+    }
+    if (p > .02 && !hint.classList.contains('gone')) hint.classList.add('gone');
+    legend.classList.toggle('show', e > .25 || RM);
+    items.forEach((li, i) => li.classList.toggle('act', i === act));
+
+    // turn: drag, inertia, and a slow idle sway
+    if (!dragging) { rz += vz; vz *= .93; }
+    const sway = (RM || dragging) ? 0 : Math.sin((now - t0) / 2600) * 3.5;
+    const RZ = rz + sway;
+    rig.style.transform = `rotateX(${rx}deg) rotateZ(${RZ}deg)`;
+
+    // the light stays put while the drawing turns under it
+    const a = -(RZ - (-38 * mirror)) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const LX = LIGHT[0] * ca - LIGHT[1] * sa, LY = LIGHT[0] * sa + LIGHT[1] * ca;
+    const gap = lerp(7, 78, e);
+    for (let i = 0; i < N; i++) {
+      // the load timeline: parts drop in and seat, bottom first
+      let drop = 0;
+      if (!RM) { const lt = (now - startAt - i * 140) / 720; drop = started ? (1 - back(lt)) * 520 : 520; }
+      const z = i * gap + drop;
+      const f = focus[i];
+      // f = 1 cancels the rig's rotation and puts the part flat in front of the viewer
+      const fx = 0, fy = -10, fz = 520;
+      const x = lerp(0, fx, f), y = lerp(0, fy, f), zz = lerp(z, fz, f);
+      sheets[i].style.transform = `rotateZ(${-RZ * f}deg) rotateX(${-rx * f}deg) translate3d(${x}px,${y}px,${zz}px)`;
+      sheets[i].style.visibility = (!RM && !started) ? 'hidden' : '';
+      // shadow on the ground
+      const hz = z * (1 - f);
+      const sh = shadows[i];
+      sh.style.transform = `translate3d(${hz * LX}px,${hz * LY}px,-2px)`;
+      sh.style.filter = `blur(${3 + hz * .07}px)`;
+      sh.style.opacity = (started || RM) ? (clamp(.55 - hz * .0009, .12, .55) * (1 - f * .7)).toFixed(3) : 0;
+      // shadow cast by the part above
+      const cast = $('.cast', sheets[i]);
+      if (cast) {
+        const above = i + 1 < N ? (1 - focus[i + 1]) : 0;
+        const dz = gap;
+        cast.style.transform = `translate(${dz * LX}px,${dz * LY}px)`;
+        cast.style.filter = `blur(${2 + dz * .09}px)`;
+        cast.style.opacity = (clamp(.42 - dz * .0035, .1, .42) * above * (1 - f)).toFixed(3);
+      }
+      $('.face', sheets[i]).style.boxShadow = f > .01 ? `inset 0 0 0 1px rgba(20,20,20,.12), 0 ${34 * f}px ${70 * f}px -18px rgba(30,26,18,${(.45 * f).toFixed(3)})` : '';
+      $('.dim', sheets[i]).style.opacity = (act >= 0 && act !== i) ? (.45 * focus[act]).toFixed(3) : 0;
+    }
+
+    // leader lines: from the legend tick to the nearest corner of each part
+    const pr = pin.getBoundingClientRect();
+    const showLines = innerWidth > 860 ? smooth((e - .55) / .35) : 0;
+    for (let i = 0; i < N; i++) {
+      const L = leads[i];
+      if (showLines <= 0) { L.g.style.display = 'none'; continue; }
+      L.g.style.display = '';
+      const tick = $('.tick', items[i]).getBoundingClientRect();
+      let best = null;
+      for (const m of $$('.mk', sheets[i])) { const r = m.getBoundingClientRect(); if (!best || r.left < best.left) best = r; }
+      const sx = tick.right - pr.left + 6, sy = tick.top - pr.top;
+      const mx = best.left - pr.left + 1, my = best.top - pr.top + 1;
+      const ex = sx + Math.max(18, (mx - sx) * .35);
+      L.p.setAttribute('d', `M${sx},${sy} H${ex} L${mx},${my}`);
+      L.p.style.strokeDashoffset = (1 - clamp(showLines * 1.4 - i * .08, 0, 1)).toFixed(3);
+      L.c.setAttribute('cx', mx); L.c.setAttribute('cy', my);
+      L.c.style.opacity = clamp(showLines * 2 - 1, 0, 1);
+      L.g.classList.toggle('act', i === act);
+      L.g.style.opacity = focus[i] > .5 ? 0 : 1;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // one orchestrated load: fonts, then headline, then the parts drop in
+  const go = () => { if (started) return; document.body.classList.add('on'); started = true; startAt = performance.now() + 250; };
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then(go);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
