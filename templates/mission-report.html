@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<!--
+  FLEX TEMPLATE · MISSION REPORT
+  Built on arya-taste · style: retro-futurism (1979 airbrush branch) · texture: halftone + grain
+
+  Reference:  a 1979 airbrushed sci-fi paperback cover crossed with a NASA mission debrief
+  Palette:    violet-black ground #0d0a14, paper ink #f4ebdd; sun ramp #ffb627 → #ff6b2b → #e6306f
+              (gradient only inside the sun and one outro line); one cold accent #3ad6e6 for data
+  Type:       Unbounded 800 (display) / Archivo (body) / DM Mono (labels, numbers, logs: load-bearing)
+  Best for:   builds, launches, automations, anything with real numbers or a process
+
+  HOW TO USE
+  - Edit only what is marked SLOT. Keep the structure, tokens, motion and textures.
+  - Sections marked OPTIONAL can be deleted whole (section + its script block is guarded).
+  - Re-index section numbers (01, 02…) after deleting. Keep one <h1>.
+  - Allowed variation per run: swap --cold for #9ef01a or #f4ebdd; flip the sun to the left
+    (add class "sun-left" on .hero); reorder the middle sections.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SLOT: page title = headline -->
+<title>3 messages in. A Claude skill out.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=DM+Mono:wght@400;500&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+[data-world="mission"]{
+  --bg:#0d0a14;--bg-2:#161020;--ink:#f4ebdd;--ink-dim:rgba(244,235,221,.62);--line:rgba(244,235,221,.14);
+  --sun-1:#ffb627;--sun-2:#ff6b2b;--sun-3:#e6306f;--cold:#3ad6e6;--dot:#f4ebdd;
+  --font-display:'Unbounded','Archivo Black',Impact,sans-serif;--font-body:'Archivo','Helvetica Neue',Arial,sans-serif;--font-mono:'DM Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;background:var(--bg);color:var(--ink);min-height:100dvh;overflow-x:clip;
+  font-family:var(--font-body);-webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#0d0a14}
+::selection{background:var(--sun-2);color:var(--bg)}
+.mono{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+
+/* textures */
+.grain{position:fixed;inset:0;pointer-events:none;z-index:80;opacity:.1;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ht-ramp{position:relative;isolation:isolate}
+.ht-ramp::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;--ht-size:7px;
+  background-image:radial-gradient(circle,var(--dot) .55px,transparent .85px),radial-gradient(circle,var(--dot) 1.1px,transparent 1.5px),radial-gradient(circle,var(--dot) 1.7px,transparent 2.1px),radial-gradient(circle,var(--dot) 2.4px,transparent 2.8px);
+  background-size:var(--ht-size) var(--ht-size);
+  -webkit-mask-image:linear-gradient(to var(--ht-dir,bottom),transparent 0%,#000 100%),radial-gradient(ellipse 70% 70% at 50% 50%,#000 40%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to var(--ht-dir,bottom),transparent 0%,#000 100%),radial-gradient(ellipse 70% 70% at 50% 50%,#000 40%,transparent 100%);mask-composite:intersect;
+  opacity:var(--ht-opacity,.5)}
+
+/* boot preloader: numeric 000→100, the style's signature */
+.boot{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);
+  transition:clip-path .9s var(--ease);clip-path:inset(0 0 0 0)}
+.boot-n{font-family:var(--font-display);font-weight:800;font-size:clamp(96px,22vw,320px);line-height:.8;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
+.boot-bar{height:2px;background:var(--line);margin-top:24px}
+.boot-bar i{display:block;height:100%;width:var(--b,0%);background:linear-gradient(90deg,var(--sun-1),var(--sun-2),var(--sun-3))}
+.booted .boot{clip-path:inset(0 0 100% 0)}
+
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;padding:24px clamp(20px,5vw,64px) 32px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.meta{display:flex;justify-content:space-between;gap:16px;color:var(--ink-dim);border-bottom:1px solid var(--line);padding-bottom:14px;position:relative;z-index:3}
+.meta b{color:var(--sun-1);font-weight:400}
+.sun-wrap{position:absolute;right:-6vw;bottom:34vh;width:min(54vw,74vh,700px);aspect-ratio:1;z-index:1;
+  transform:translate(calc((var(--px,.5) - .5) * -36px),calc((var(--py,.5) - .5) * -20px))}
+.sun-left .sun-wrap{right:auto;left:-6vw}
+.sun{width:100%;height:100%;display:block;transform:translateY(55%);opacity:0;transition:transform 2s var(--ease),opacity 1.2s ease}
+.booted .sun{transform:none;opacity:1}
+.sun-dots{position:absolute;inset:0;border-radius:50%;--dot:var(--bg);--ht-dir:bottom;--ht-opacity:.95;--ht-size:9px}
+.horizon{position:absolute;left:0;right:0;bottom:34vh;height:1px;background:linear-gradient(90deg,transparent,var(--sun-3),transparent);z-index:2;box-shadow:0 0 24px var(--sun-3)}
+.floor{position:absolute;left:-20%;right:-20%;bottom:0;height:34vh;perspective:600px;overflow:hidden;z-index:1;background:linear-gradient(to bottom,rgba(230,48,111,.12),transparent 70%)}
+.grid-floor{position:absolute;inset:0 0 -60% 0;transform:rotateX(72deg);transform-origin:top;
+  background-image:linear-gradient(to right,rgba(230,48,111,.55) 1px,transparent 1px),linear-gradient(to bottom,rgba(230,48,111,.55) 1px,transparent 1px);background-size:80px 80px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 10%,transparent 85%);mask-image:linear-gradient(to bottom,#000 10%,transparent 85%);animation:gridmove 2.4s linear infinite}
+@keyframes gridmove{from{background-position:0 0}to{background-position:0 80px}}
+.hero-copy{position:relative;z-index:3;align-self:center;max-width:min(980px,100%);padding-top:6vh}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(42px,7.6vw,124px);line-height:.96;letter-spacing:-.035em;text-transform:uppercase}
+.line{display:block;overflow:hidden;padding-bottom:.04em}
+.line>span{display:inline-block;transform:translateY(110%);transition:transform 1.2s var(--ease)}
+.booted .line>span{transform:none}
+.booted .line:nth-child(2)>span{transition-delay:.09s}.booted .line:nth-child(3)>span{transition-delay:.18s}
+.chrome{color:#d9d9e2;background:linear-gradient(180deg,#fff 0%,#e6e6ea 30%,#6b6b78 48%,#fff 52%,#b9b9c6 70%,#3f3f4a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{max-width:46ch;margin-top:28px;font-size:clamp(15px,1.3vw,18px);line-height:1.6;color:var(--ink-dim);opacity:0;transform:translateY(16px);transition:1s var(--ease) .45s}
+.sub b{color:var(--ink);font-weight:500}
+.booted .sub{opacity:1;transform:none}
+.hero-foot{position:relative;z-index:3;display:flex;justify-content:space-between;gap:16px;color:var(--ink-dim)}
+.clock{color:var(--cold);font-variant-numeric:tabular-nums}
+
+/* sections */
+section.s{position:relative;padding:clamp(88px,14vh,160px) clamp(20px,5vw,64px)}
+.sec-head{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:56px}
+.sec-head .idx{font-family:var(--font-mono);font-size:14px;color:var(--sun-1)}
+.sec-head h2{font-family:var(--font-display);font-weight:800;font-size:clamp(28px,4.4vw,64px);line-height:1;letter-spacing:-.03em;text-transform:uppercase}
+.sec-head .mono{color:var(--ink-dim)}
+[data-reveal]{opacity:0;transform:translateY(36px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+[data-reveal].in{opacity:1;transform:none}
+
+/* comms log (chat replay) */
+.comms-grid{display:grid;grid-template-columns:7fr 5fr;gap:clamp(28px,5vw,80px);align-items:start}
+.console{border:1px solid var(--line);background:var(--bg-2);position:relative}
+.console-bar{display:flex;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--ink-dim)}
+.console-bar b{color:var(--cold);font-weight:400}
+.log{padding:22px 18px 28px;min-height:460px;font-family:var(--font-mono);font-size:14px;line-height:1.7}
+.tx{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);opacity:0;transition:opacity .3s}
+.tx.in{opacity:1}
+.tx .who{color:var(--sun-1);letter-spacing:.12em;font-size:12px;padding-top:2px}
+.tx.ai .who{color:var(--cold)}
+.tx.typing .txt::after{content:'█';color:var(--sun-2);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.comms-note{position:sticky;top:18vh}
+.comms-note .big{font-family:var(--font-display);font-weight:800;font-size:clamp(26px,3vw,44px);line-height:1.05;letter-spacing:-.03em;text-transform:uppercase}
+.comms-note .big em{font-style:normal;color:var(--sun-2)}
+.comms-note p+p{margin-top:20px;color:var(--ink-dim);line-height:1.65;max-width:38ch}
+
+/* course corrections (insight panels) */
+.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.panel{position:relative;min-height:300px;padding:24px;border:1px solid var(--line);background:var(--bg-2);display:flex;flex-direction:column;overflow:hidden;
+  transition:transform .3s var(--ease),border-color .3s}
+.panel:hover{border-color:rgba(58,214,230,.5)}
+.panel .ht-ramp{position:absolute;right:-30px;top:-30px;width:180px;height:180px;--dot:var(--cold);--ht-dir:right;--ht-opacity:.45}
+.panel .code{color:var(--cold)}
+.panel .was{margin-top:auto;color:var(--ink-dim);text-decoration:line-through;text-decoration-color:var(--sun-3)}
+.panel h3{font-family:var(--font-display);font-weight:800;font-size:20px;line-height:1.15;letter-spacing:-.02em;text-transform:uppercase;margin:12px 0}
+.panel p{font-size:15px;line-height:1.55;color:var(--ink-dim)}
+
+/* telemetry (numbers) */
+.telemetry{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.gauge{padding:28px 24px 8px 0;border-right:1px solid var(--line)}
+.gauge+.gauge{padding-left:24px}.gauge:last-child{border-right:0}
+.gauge .v{display:block;font-family:var(--font-display);font-weight:800;font-size:clamp(64px,8.5vw,140px);line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.gauge .bar{height:6px;margin:22px 0 14px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 9px)}
+.gauge .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--cold) 0 6px,transparent 6px 9px);transition:width 1.6s var(--ease)}
+.gauge .k{font-size:14px;line-height:1.5;color:var(--ink-dim);max-width:20ch}
+
+/* trajectory (process) */
+.traj{position:relative}
+.traj svg{display:block;width:100%;height:auto;overflow:visible}
+.traj .orbit{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 6}
+.traj .burn{fill:none;stroke:url(#burn);stroke-width:2.5;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2.4s var(--ease)}
+.traj.in .burn{stroke-dashoffset:0}
+.node{position:absolute;width:0;height:0}
+.node .dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--sun-1);transform:scale(0);transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.node .lbl{position:absolute;left:50%;width:150px;margin-left:-75px;text-align:center;opacity:0;transition:opacity .7s var(--ease)}
+.node .lbl b{display:block;font-family:var(--font-display);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:4px}
+.node .lbl span{font-size:14px;color:var(--ink-dim);line-height:1.45}
+.node.up .lbl{bottom:20px}.node.down .lbl{top:20px}
+.node.on .dot{transform:scale(1)}.node.on .lbl{opacity:1}
+.steps-list{display:none;list-style:none}
+.steps-list li{display:grid;grid-template-columns:48px 1fr;padding:16px 0;border-top:1px solid var(--line);line-height:1.5}
+.steps-list li::before{content:attr(data-n);font-family:var(--font-mono);color:var(--sun-1)}
+.steps-list b{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:15px}
+
+/* splashdown (outro) */
+.outro{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(20px,5vw,64px) 40px;overflow:hidden}
+.outro .sun-mini{position:absolute;left:50%;bottom:-38vmin;width:76vmin;aspect-ratio:1;margin-left:-38vmin;border-radius:50%;
+  background:linear-gradient(var(--sun-1),var(--sun-2) 55%,var(--sun-3));opacity:.85;transform:translateY(calc((1 - var(--p,0)) * 40vmin))}
+.outro .sun-mini::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(to bottom,transparent 0 22px,var(--bg) 22px 30px);-webkit-mask-image:linear-gradient(to bottom,transparent 30%,#000);mask-image:linear-gradient(to bottom,transparent 30%,#000)}
+.outro h2{position:relative;font-family:var(--font-display);font-weight:800;font-size:clamp(40px,7.4vw,120px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase;max-width:14ch}
+.outro h2 .ramp{color:var(--sun-2);background:linear-gradient(90deg,var(--sun-1),var(--sun-2),var(--sun-3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sign{position:relative;display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;margin-top:48px}
+.handle{font-family:var(--font-mono);font-size:clamp(16px,1.6vw,20px);color:var(--ink)}
+.replay{appearance:none;font:inherit;font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--bg);background:var(--ink);border:0;padding:16px 26px;cursor:pointer;transition:transform .3s var(--ease)}
+.replay:focus-visible{outline:2px solid var(--cold);outline-offset:4px}
+.colophon{position:relative;margin-top:auto;padding-top:80px;display:flex;justify-content:space-between;gap:16px;color:var(--ink-dim)}
+
+@media (max-width:1100px){.panels{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){
+  .comms-grid{grid-template-columns:1fr}.comms-note{position:static;order:-1}.log{min-height:0}
+  .telemetry{grid-template-columns:1fr 1fr}.gauge:nth-child(2){border-right:0}.gauge:nth-child(3){padding-left:0}.gauge:nth-child(n+3){border-top:1px solid var(--line)}
+  .traj svg,.node{display:none}.steps-list{display:block}
+  .sec-head{grid-template-columns:auto 1fr}.sec-head .mono{display:none}
+  .tx{grid-template-columns:1fr;gap:2px}
+}
+@media (max-width:560px){.panels{grid-template-columns:1fr}.meta span:nth-child(2){display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .line>span,.sun,.sub,[data-reveal]{transform:none!important;opacity:1!important}
+  .boot{display:none}
+}
+</style>
+</head>
+<body data-world="mission">
+<div class="grain" aria-hidden="true"></div>
+
+<div class="boot" aria-hidden="true">
+  <span class="mono" style="color:var(--ink-dim)">Mission log · decoding transmission</span>
+  <span class="boot-n" id="bootN">000</span>
+  <div class="boot-bar"><i id="bootBar"></i></div>
+</div>
+
+<section class="hero">
+  <div class="meta mono">
+    <!-- SLOT: issue number + date -->
+    <span><b>Mission 001</b> · Flex report</span><span>19.12.2026</span><span>Log by @aryaprada</span>
+  </div>
+  <div class="sun-wrap" aria-hidden="true">
+    <svg class="sun" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb627"/><stop offset=".55" stop-color="#ff6b2b"/><stop offset="1" stop-color="#e6306f"/></linearGradient>
+        <mask id="sunM"><circle cx="50" cy="50" r="50" fill="#fff"/>
+          <rect x="0" y="58" width="100" height="1.2" fill="#000"/><rect x="0" y="66" width="100" height="1.9" fill="#000"/><rect x="0" y="73" width="100" height="2.6" fill="#000"/><rect x="0" y="79" width="100" height="3.3" fill="#000"/><rect x="0" y="84" width="100" height="4" fill="#000"/><rect x="0" y="88.5" width="100" height="4.7" fill="#000"/><rect x="0" y="92.5" width="100" height="5.4" fill="#000"/>
+        </mask>
+      </defs>
+      <circle cx="50" cy="50" r="50" fill="url(#sunG)" mask="url(#sunM)"/>
+    </svg>
+    <div class="sun-dots ht-ramp"></div>
+  </div>
+  <div class="horizon" aria-hidden="true"></div>
+  <div class="floor" aria-hidden="true"><div class="grid-floor"></div></div>
+
+  <div class="hero-copy">
+    <!-- SLOT: headline in 2-3 short lines; wrap the most "metal" phrase in .chrome -->
+    <h1><span class="line"><span>3 messages in.</span></span><span class="line"><span class="chrome">A Claude skill</span></span><span class="line"><span>out.</span></span></h1>
+    <!-- SLOT: subline, one sentence; <b> one phrase -->
+    <p class="sub">I described a "flex mode" in two lines. Claude pushed back, asked one question, and built the skill that <b>made this page.</b></p>
+  </div>
+  <div class="hero-foot mono"><span>Scroll to debrief ↓</span><span class="clock" id="clock">T+00:00:00</span></div>
+</section>
+
+<!-- OPTIONAL: comms log (chat replay). 3-5 exchanges, trimmed, translated to English. -->
+<section class="s" id="comms">
+  <div class="sec-head"><span class="idx">01</span><h2>Comms log</h2><span class="mono">Channel · Claude Code</span></div>
+  <div class="comms-grid">
+    <div class="console" data-reveal id="console">
+      <div class="console-bar mono"><span>Transcript</span><b>● Live replay</b></div>
+      <div class="log" id="log"></div>
+    </div>
+    <aside class="comms-note" data-reveal data-delay="150">
+      <!-- SLOT: the takeaway of the exchange; <em> the turn -->
+      <p class="big">The brief was two lines. <em>The pushback made it a product.</em></p>
+      <p>No spec, no wireframe. Just what I wanted to post and how I'd use it. Everything else got decided in the chat.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- OPTIONAL: course corrections (2-4 insights / pushbacks). Each: old plan → new plan. -->
+<section class="s">
+  <div class="sec-head"><span class="idx">02</span><h2>Course corrections</h2><span class="mono">4 adjustments</span></div>
+  <div class="panels">
+    <!-- SLOT: repeat .panel-wrap 2-4 times -->
+    <div data-reveal data-delay="0"><article class="panel"><div class="ht-ramp" aria-hidden="true"></div><span class="code mono">CC-01</span><span class="was mono">Post a website</span><h3>Status and X can't play HTML</h3><p>So the page is made to be captured: screenshot it, screen-record it, post that.</p></article></div>
+    <div data-reveal data-delay="110"><article class="panel"><div class="ht-ramp" aria-hidden="true"></div><span class="code mono">CC-02</span><span class="was mono">Post the raw chat</span><h3>Chats leak client details</h3><p>Names, money and keys get swapped out before anything goes public.</p></article></div>
+    <div data-reveal data-delay="220"><article class="panel"><div class="ht-ramp" aria-hidden="true"></div><span class="code mono">CC-03</span><span class="was mono">"Look, I used AI"</span><h3>A flex without a point is noise</h3><p>Every run starts with one question: what's the highlight?</p></article></div>
+    <div data-reveal data-delay="330"><article class="panel"><div class="ht-ramp" aria-hidden="true"></div><span class="code mono">CC-04</span><span class="was mono">Random styles</span><h3>Built on my own design system</h3><p>Four templates, each locked to a real reference, so every flex still looks like me.</p></article></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: telemetry. Only REAL numbers from the conversation. 2-4 gauges.
+     data-to = value, data-max = scale for the bar (bar = value/max). -->
+<section class="s">
+  <div class="sec-head"><span class="idx">03</span><h2>Telemetry</h2><span class="mono">Readings at splashdown</span></div>
+  <div class="telemetry" id="telemetry" data-reveal>
+    <div class="gauge"><span class="v" data-to="3">0</span><div class="bar"><i data-w="30%"></i></div><p class="k">messages from me to get it built</p></div>
+    <div class="gauge"><span class="v" data-to="1">0</span><div class="bar"><i data-w="10%"></i></div><p class="k">question asked every run: the highlight</p></div>
+    <div class="gauge"><span class="v" data-to="4">0</span><div class="bar"><i data-w="40%"></i></div><p class="k">templates on my design system</p></div>
+    <div class="gauge"><span class="v" data-to="0">0</span><div class="bar"><i data-w="0%"></i></div><p class="k">lines of code I wrote</p></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: trajectory (process, 3-6 steps). Edit STEPS in the script AND the list below. -->
+<section class="s">
+  <div class="sec-head"><span class="idx">04</span><h2>Trajectory</h2><span class="mono">From "flex" to a page</span></div>
+  <div class="traj" id="traj" data-reveal>
+    <svg viewBox="0 0 1000 260" aria-hidden="true">
+      <defs><linearGradient id="burn" x1="0" x2="1"><stop offset="0" stop-color="#ffb627"/><stop offset=".5" stop-color="#ff6b2b"/><stop offset="1" stop-color="#e6306f"/></linearGradient></defs>
+      <path class="orbit" d="M 40 200 C 220 -40, 780 -40, 960 200"/>
+      <path class="burn" id="burnPath" d="M 40 200 C 220 -40, 780 -40, 960 200"/>
+    </svg>
+  </div>
+  <ol class="steps-list" id="stepsList"></ol>
+</section>
+
+<section class="outro" data-scrub>
+  <div class="sun-mini" aria-hidden="true"></div>
+  <span class="mono" style="color:var(--ink-dim);position:relative;margin-bottom:28px">Splashdown</span>
+  <!-- SLOT: closing line; .ramp on the last words -->
+  <h2 data-reveal>Your chats are proof of work. <span class="ramp">Show them.</span></h2>
+  <div class="sign" data-reveal data-delay="150">
+    <span class="handle">@aryaprada</span>
+    <button class="replay" id="replay" type="button">↺ Replay mission</button>
+  </div>
+  <div class="colophon mono"><span>Made with flex mode</span><span>Set in Unbounded, Archivo &amp; DM Mono</span></div>
+</section>
+
+<script>
+/* SLOT: chat replay (who: 'ARYA' | 'CLAUDE'; ai: true for Claude) */
+const CHAT = [
+  { who: 'ARYA', text: 'Make me a flex mode skill: turn my conversation into a visual website with awesome animation. Always ask what to highlight. All in English.' },
+  { who: 'CLAUDE', ai: true, text: "Before I build: WhatsApp Status and X can't play a website. You'll post a capture, so let's design for that." },
+  { who: 'ARYA', text: "Output is just the web. I'll capture it from my iPhone." },
+  { who: 'CLAUDE', ai: true, text: "Then I'll serve it to your phone with a QR code and size it for the screen..." },
+  { who: 'ARYA', text: 'Forget the iPhone size. Just build the website. Period.' },
+];
+/* SLOT: process steps [title, detail] */
+const STEPS = [
+  ['Say "flex"', 'at the end of any chat'],
+  ['Pick the highlight', 'from 3 it pulls out'],
+  ['Auto-redact', 'names, money, keys'],
+  ['Build the page', 'on one of 4 templates'],
+  ['Open & capture', 'for Status or X'],
+];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ease = t => 1 - Math.pow(1 - t, 3);
+const root = document.documentElement, body = document.body;
+history.scrollRestoration = 'manual'; scrollTo(0, 0);
+
+/* boot → hero timeline (timeline delays, not scroll triggers, for first paint) */
+(function boot() {
+  const n = document.getElementById('bootN'), bar = document.getElementById('bootBar');
+  if (reduce) { body.classList.add('booted'); return; }
+  const start = performance.now(), dur = 1200;
+  const tick = now => {
+    const p = Math.min(1, (now - start) / dur), v = Math.round(ease(p) * 100);
+    n.textContent = String(v).padStart(3, '0'); bar.style.setProperty('--b', v + '%');
+    if (p < 1) requestAnimationFrame(tick); else setTimeout(() => body.classList.add('booted'), 150);
+  };
+  requestAnimationFrame(tick);
+})();
+
+/* mission clock */
+(function clock() {
+  const el = document.getElementById('clock'), t0 = Date.now();
+  setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    el.textContent = 'T+' + [s / 3600, (s / 60) % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
+  }, 1000);
+})();
+
+/* pointer → --px/--py (sun parallax) */
+root.style.setProperty('--px', .5); root.style.setProperty('--py', .5);
+addEventListener('pointermove', e => { root.style.setProperty('--px', (e.clientX / innerWidth).toFixed(3)); root.style.setProperty('--py', (e.clientY / innerHeight).toFixed(3)); }, { passive: true });
+
+/* scroll reveal: adds .in and fires 'reveal' */
+(function reveal() {
+  const els = [...document.querySelectorAll('[data-reveal]')];
+  const fire = el => { el.classList.add('in'); el.dispatchEvent(new CustomEvent('reveal')); };
+  if (reduce) { els.forEach(fire); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    setTimeout(() => fire(e.target), +(e.target.dataset.delay || 0));
+  }), { threshold: .2 });
+  els.forEach(el => io.observe(el));
+  /* fast-scroll fallback: anything already scrolled past gets revealed when scrolling stops */
+  let idle; addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => els.forEach(el => {
+    if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight * .9) { io.unobserve(el); fire(el); }
+  }), 160); }, { passive: true });
+})();
+
+/* scroll scrub: --p on [data-scrub] */
+(function scrub() {
+  const secs = [...document.querySelectorAll('[data-scrub]')];
+  const up = () => secs.forEach(s => { const r = s.getBoundingClientRect(); s.style.setProperty('--p', Math.min(1, Math.max(0, (innerHeight - r.top) / r.height)).toFixed(3)); });
+  addEventListener('scroll', () => requestAnimationFrame(up), { passive: true }); up();
+})();
+
+/* comms log typing */
+const consoleEl = document.getElementById('console');
+if (consoleEl) {
+  let played = false;
+  consoleEl.addEventListener('reveal', async () => {
+    if (played) return; played = true;
+    const log = document.getElementById('log');
+    for (const m of CHAT) {
+      const row = document.createElement('div'); row.className = 'tx' + (m.ai ? ' ai' : '');
+      const who = document.createElement('span'); who.className = 'who'; who.textContent = m.who + ' ▸';
+      const txt = document.createElement('span'); txt.className = 'txt';
+      row.append(who, txt); log.appendChild(row); requestAnimationFrame(() => row.classList.add('in'));
+      if (reduce) { txt.textContent = m.text; continue; }
+      row.classList.add('typing');
+      for (let k = 1; k <= m.text.length; k++) { txt.textContent = m.text.slice(0, k); await sleep(m.text[k - 1] === ' ' ? 6 : 13); }
+      row.classList.remove('typing'); await sleep(420);
+    }
+  });
+}
+
+/* telemetry counters + bars */
+const tel = document.getElementById('telemetry');
+if (tel) tel.addEventListener('reveal', () => {
+  tel.querySelectorAll('.gauge').forEach((g, i) => setTimeout(() => {
+    const v = g.querySelector('.v'), to = +v.dataset.to, bar = g.querySelector('.bar i');
+    bar.style.width = bar.dataset.w;
+    if (reduce) { v.textContent = to; return; }
+    const st = performance.now();
+    const tick = now => { const p = Math.min(1, (now - st) / 1400); v.textContent = Math.round(to * ease(p)); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }, i * 160));
+});
+
+/* trajectory nodes along the burn path */
+const traj = document.getElementById('traj');
+if (traj) {
+  const path = document.getElementById('burnPath'), L = path.getTotalLength();
+  path.style.setProperty('--len', Math.ceil(L));
+  const nodes = STEPS.map(([t, d], i) => {
+    const pt = path.getPointAtLength(L * (i / (STEPS.length - 1)));
+    const n = document.createElement('div'); n.className = 'node ' + (pt.y < 120 ? 'up' : 'down');
+    n.style.left = (pt.x / 10).toFixed(2) + '%'; n.style.top = (pt.y / 260 * 100).toFixed(2) + '%';
+    const dot = document.createElement('span'); dot.className = 'dot';
+    const lbl = document.createElement('span'); lbl.className = 'lbl';
+    const b = document.createElement('b'); b.textContent = t; const sp = document.createElement('span'); sp.textContent = d;
+    lbl.append(b, sp); n.append(dot, lbl); traj.appendChild(n); return n;
+  });
+  const list = document.getElementById('stepsList');
+  STEPS.forEach(([t, d], i) => { const li = document.createElement('li'); li.dataset.n = String(i + 1).padStart(2, '0'); const b = document.createElement('b'); b.textContent = t; li.append(b, document.createElement('br'), d); list.appendChild(li); });
+  traj.addEventListener('reveal', () => nodes.forEach((n, i) => setTimeout(() => n.classList.add('on'), reduce ? 0 : 250 + i * 430)));
+}
+
+/* pointer toys: panel tilt, magnetic replay */
+if (!reduce) {
+  document.querySelectorAll('.panel').forEach(el => {
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`; });
+    el.addEventListener('pointerleave', () => el.style.transform = '');
+  });
+}
+const replay = document.getElementById('replay');
+if (!reduce) {
+  replay.addEventListener('pointermove', e => { const r = replay.getBoundingClientRect(); replay.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * .3).toFixed(1)}px,${((e.clientY - r.top - r.height / 2) * .3).toFixed(1)}px)`; });
+  replay.addEventListener('pointerleave', () => replay.style.transform = '');
+}
+replay.addEventListener('click', () => { scrollTo(0, 0); setTimeout(() => location.reload(), 60); });
+</script>
+</body>
+</html>

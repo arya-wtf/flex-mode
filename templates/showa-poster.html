@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<!--
+  FLEX TEMPLATE · SHOWA POSTER (Japanese retro)
+  Built on arya-taste rules · own commitment (closest arya-taste branch: retro-futurism 1962,
+  "warm paper with 3-4 flat spot inks and no gradients") · texture: halftone + grain + slight riso offset
+
+  Reference:  a 1970s Japanese railway travel poster crossed with a Showa-era matchbox label
+  Palette:    cream paper #f1e6cf, sumi ink #1c1a17, three flat spot inks: shu red #d6402b,
+              ai indigo #1f3a5f, mustard #e0a42c (mustard only on tickets and one detail).
+              No gradients anywhere. Overlaps darken with multiply, like real overprinting.
+  Type:       Shippori Mincho B1 800 (display, Latin + Japanese) / Zen Kaku Gothic New (body, labels)
+  Motion:     staged like a print run: each ink layer slides into register one after another;
+              split-flap digits; a train that moves along the route with scroll; a hanko that stamps
+  Best for:   journeys, step-by-step builds, milestones, "from A to B" stories, anything with a route
+
+  JAPANESE TEXT RULES
+  - Decorative Japanese must be correct and meaningful. Use these, or verified equivalents:
+    仕事の証 (proof of work) · 見せよう (let's show it) · 第一号 (issue no. 1) · 会話 (conversation)
+    修正 (corrections) · 数字 (figures) · 路線図 (route map) · 終点 (last stop) · 乗車券 (ticket) · 証 (proof)
+  - Never use rising-sun rays (radiating stripes from a red disc): it reads as the Rising Sun flag.
+    The sun here is a flat disc over waves.
+
+  HOW TO USE
+  - Edit only what is marked SLOT. Sections marked OPTIONAL can be deleted whole.
+  - Section numerals are kanji: 一 二 三 四 五. Re-number after deleting.
+  - Allowed variation per run: swap --red and --indigo roles; disc position (.disc left/right);
+    paper #ece4d2 (greyer) instead of cream.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SLOT: page title = headline -->
+<title>3 messages in. A Claude skill out.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+[data-world="showa"]{
+  --bg:#f1e6cf;--bg-2:#e9dbbd;--ink:#1c1a17;--ink-dim:rgba(28,26,23,.68);--line:rgba(28,26,23,.22);
+  --red:#d6402b;--indigo:#1f3a5f;--mustard:#e0a42c;--dot:#1c1a17;
+  --font-display:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',Georgia,serif;
+  --font-body:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic','Helvetica Neue',Arial,sans-serif;
+  color-scheme:light;background:var(--bg);color:var(--ink);min-height:100dvh;overflow-x:clip;font-family:var(--font-body);-webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#f1e6cf}
+::selection{background:var(--red);color:var(--bg)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:80;opacity:.14;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.jp{font-family:var(--font-display);font-weight:800}
+.vert{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.08em}
+.pad{padding-inline:clamp(20px,5vw,72px)}
+
+/* print registration: each ink layer starts off-register and snaps in, in sequence */
+.reg{transform:translate(var(--dx,10px),var(--dy,-8px));opacity:0;transition:transform 1.1s var(--ease),opacity .5s ease;transition-delay:var(--t,0s)}
+.printed .reg{transform:none;opacity:1}
+
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,56px);padding-top:28px;padding-bottom:36vh}
+.hero-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:12px;position:relative;z-index:4}
+.hero-meta .jp{font-size:15px;letter-spacing:.2em}
+.vcol{position:relative;z-index:4;display:flex;gap:10px;align-items:flex-start;padding-top:12px}
+.vcol .big{font-size:clamp(56px,11vh,120px);color:var(--red);line-height:1}
+.vcol .small{font-size:15px;color:var(--ink);padding-top:8px}
+.head{position:relative;z-index:4;padding-top:clamp(20px,6vh,72px)}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,6.6vw,112px);line-height:1.02;letter-spacing:-.01em;max-width:11ch}
+h1 .r{color:var(--red)}
+.sub{margin-top:24px;max-width:44ch;font-size:clamp(15px,1.2vw,17px);line-height:1.75;color:var(--ink-dim)}
+.sub b{color:var(--ink)}
+.disc{position:absolute;z-index:1;right:9vw;bottom:15vh;width:min(42vmin,460px);aspect-ratio:1;border-radius:50%;background:var(--red);mix-blend-mode:multiply;
+  translate:calc((var(--px,.5) - .5) * -26px) calc((var(--py,.5) - .5) * -14px)}
+.disc.left{right:auto;left:30vw}
+.disc-dots{position:absolute;inset:0;border-radius:50%;background-image:radial-gradient(circle,var(--bg) 1.4px,transparent 1.9px);background-size:9px 9px;
+  -webkit-mask-image:linear-gradient(to top,#000 0%,transparent 55%);mask-image:linear-gradient(to top,#000 0%,transparent 55%);opacity:.8}
+.waves{position:absolute;z-index:2;left:0;right:0;bottom:0;height:34vh;overflow:hidden;border-top:2px solid var(--ink)}
+.waves svg{display:block;width:calc(100% + 120px);height:100%}
+.waves .drift{animation:drift 9s linear infinite}
+@keyframes drift{to{transform:translateX(-60px)}}
+.stamp-note{position:absolute;z-index:5;left:clamp(20px,5vw,72px);bottom:calc(34vh + 18px);color:var(--ink)}
+
+/* section heads with kanji numerals */
+section.s{padding-block:clamp(88px,13vh,150px)}
+.s-head{display:grid;grid-template-columns:auto auto 1fr;gap:18px;align-items:end;margin-bottom:48px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.s-head .k{font-family:var(--font-display);font-weight:800;font-size:clamp(48px,6vw,88px);line-height:.9;color:var(--red)}
+.s-head .jp{font-size:16px;letter-spacing:.3em;color:var(--indigo);padding-bottom:6px}
+.s-head h2{font-family:var(--font-display);font-weight:800;font-size:clamp(28px,3.8vw,56px);line-height:1;justify-self:end;text-align:right}
+[data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+[data-reveal].in{opacity:1;transform:none}
+
+/* conversation on genko yoshi (manuscript paper) */
+.convo{display:grid;grid-template-columns:7fr 4fr;gap:clamp(24px,5vw,72px);align-items:start}
+.genko{position:relative;border:2px solid var(--ink);background-color:#f6eedd;
+  background-image:linear-gradient(rgba(214,64,43,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(214,64,43,.22) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;padding:28px}
+.genko::after{content:"";position:absolute;inset:8px -10px -10px 8px;background:var(--indigo);z-index:-1}
+.chat{min-height:460px;display:flex;flex-direction:column;gap:16px}
+.msg{opacity:0;transform:translateY(8px);transition:.4s var(--ease);background:var(--bg);border:1.5px solid var(--ink);padding:12px 14px;max-width:88%;font-size:15px;line-height:1.65}
+.msg.in{opacity:1;transform:none}
+.msg.ai{align-self:flex-end;background:var(--indigo);color:var(--bg);border-color:var(--indigo)}
+.msg .who{display:block;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px;color:var(--red)}
+.msg.ai .who{color:var(--mustard)}
+.msg.typing .t::after{content:'▍';animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.convo-side{position:sticky;top:16vh;display:flex;gap:20px}
+.convo-side .vert{font-size:clamp(30px,3vw,44px);color:var(--red);line-height:1}
+.convo-side p.q{font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2.4vw,36px);line-height:1.25}
+.convo-side p.q span{color:var(--indigo)}
+.convo-side p.d{margin-top:16px;color:var(--ink-dim);line-height:1.7;font-size:15px}
+
+/* corrections as omikuji strips */
+.strips{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.strip{position:relative;min-height:400px;background:#f7f0e1;border:1.5px solid var(--ink);display:grid;grid-template-columns:56px 1fr;transition:transform .5s var(--ease);transform-origin:top center}
+.strip:hover{transform:rotate(-1.5deg) translateY(-6px)}
+.strip:nth-child(even):hover{transform:rotate(1.5deg) translateY(-6px)}
+.strip .band{background:var(--red);color:var(--bg);display:flex;justify-content:center;padding-top:16px;font-size:26px;border-right:1.5px solid var(--ink)}
+.strip:nth-child(even) .band{background:var(--indigo)}
+.strip .body{padding:18px;display:flex;flex-direction:column}
+.strip .was{font-size:13px;color:var(--ink-dim);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.strip h3{font-family:var(--font-display);font-weight:800;font-size:clamp(20px,1.8vw,26px);line-height:1.2;margin:14px 0 12px}
+.strip p{font-size:14.5px;line-height:1.7;color:var(--ink-dim)}
+.strip .lbl{margin-top:auto;color:var(--red)}
+
+/* figures as railway tickets with split-flap digits */
+.tickets{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ticket{position:relative;background:var(--bg-2);border:1.5px solid var(--ink);padding:18px 18px 20px 28px;
+  background-image:repeating-linear-gradient(135deg,rgba(31,58,95,.07) 0 2px,transparent 2px 7px)}
+.ticket::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:6px;background-image:radial-gradient(circle,var(--bg) 2.4px,transparent 2.8px);background-size:6px 12px}
+.ticket .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px dashed var(--ink);padding-bottom:10px;margin-bottom:16px}
+.ticket .top .jp{font-size:16px;letter-spacing:.2em}
+.ticket .top .lbl{color:var(--indigo);font-size:11px}
+.flap{display:inline-flex;gap:6px;perspective:400px}
+.flap span{display:inline-grid;place-items:center;width:clamp(64px,6.4vw,96px);height:clamp(84px,8.4vw,124px);background:var(--ink);color:var(--bg);font-family:var(--font-display);font-weight:800;font-size:clamp(56px,5.8vw,88px);line-height:1;position:relative}
+.flap span::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--bg-2)}
+.flap span.flip{animation:flip .12s ease-in}
+@keyframes flip{from{transform:rotateX(70deg)}to{transform:none}}
+.ticket:last-child .flap span{background:var(--red)}
+.ticket .k{margin-top:16px;font-size:14px;line-height:1.55}
+.ticket .stub{position:absolute;right:12px;bottom:10px;font-size:10px;letter-spacing:.2em;color:var(--ink-dim)}
+
+/* route map: the train moves with scroll */
+.route{position:relative;padding:120px 0 110px}
+.rail{position:absolute;left:3%;right:3%;top:150px;height:8px;background:var(--indigo);border-block:2px solid var(--ink)}
+.rail::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--bg) 0 14px,transparent 14px 28px);opacity:.55}
+.train{position:absolute;top:120px;left:calc(3% + var(--t,0) * 94%);transform:translateX(-50%);background:var(--red);color:var(--bg);border:2px solid var(--ink);padding:5px 12px 6px;font-size:12px;font-weight:700;letter-spacing:.2em;white-space:nowrap}
+.train::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.stations{position:relative;display:flex;justify-content:space-between;padding-inline:3%;margin-top:23px}
+.st{position:relative;width:0;display:flex;flex-direction:column;align-items:center}
+.st .dot{width:26px;height:26px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);margin-top:-1px;transition:background .3s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.st.on .dot{background:var(--mustard);transform:scale(1.15)}
+.st .name{margin-top:16px;width:132px;text-align:center}
+.st .name .jp{display:block;font-size:13px;color:var(--red);letter-spacing:.2em}
+.st .name b{display:block;font-family:var(--font-display);font-weight:800;font-size:18px;line-height:1.2;margin:4px 0}
+.st .name span{font-size:13px;color:var(--ink-dim);line-height:1.45}
+.route-list{display:none;list-style:none;border-left:8px solid var(--indigo);padding-left:20px}
+.route-list li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}
+.route-list li b{font-family:var(--font-display);font-weight:800}
+
+/* last stop */
+.outro{position:relative;overflow-x:clip;min-height:100svh;display:grid;grid-template-columns:1fr auto;gap:32px;align-content:center;padding-block:120px 40px}
+.outro h2{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,7.2vw,124px);line-height:1.04;max-width:13ch}
+.outro h2 .r{color:var(--red)}
+.outro .vert{font-size:clamp(40px,6vw,88px);color:var(--indigo);line-height:1}
+.hanko{width:clamp(110px,11vw,150px);aspect-ratio:1;border:5px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:clamp(64px,7vw,96px);transform:rotate(-8deg) scale(1.8);opacity:0;mix-blend-mode:multiply;
+  background-image:radial-gradient(circle,rgba(241,230,207,.7) 1px,transparent 1.6px);background-size:7px 7px}
+.hanko.in{animation:press .5s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes press{0%{transform:rotate(-8deg) scale(1.8);opacity:0}60%{opacity:1}100%{transform:rotate(-8deg) scale(1);opacity:.92}}
+.sign{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;border-top:2px solid var(--ink);padding-top:20px}
+.handle{font-family:var(--font-display);font-weight:800;font-size:clamp(20px,2vw,28px)}
+.replay{appearance:none;font:inherit;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;background:var(--indigo);color:var(--bg);border:2px solid var(--ink);padding:14px 22px;cursor:pointer;box-shadow:5px 5px 0 var(--red);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.replay:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--red)}
+.replay:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.colo{margin-left:auto;color:var(--ink-dim)}
+
+@media (max-width:1000px){.strips,.tickets{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){
+  .convo{grid-template-columns:1fr}.convo-side{position:static;order:-1}.chat{min-height:0}
+  .rail,.train,.stations{display:none}.route{padding:0}.route-list{display:block}
+  .s-head{grid-template-columns:auto 1fr}.s-head h2{grid-column:1/-1;justify-self:start;text-align:left}
+  .disc{right:-10vw;width:60vmin}
+}
+@media (max-width:560px){.strips,.tickets{grid-template-columns:1fr}.vcol .big{font-size:48px}.outro{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reg,[data-reveal]{transform:none!important;opacity:1!important}.hanko{opacity:.92;transform:rotate(-8deg)}
+}
+</style>
+</head>
+<body data-world="showa">
+<div class="grain" aria-hidden="true"></div>
+
+<section class="hero pad">
+  <div class="hero-meta">
+    <!-- SLOT: issue + date -->
+    <span class="lbl">Flex poster · No. 001</span><span class="jp" lang="ja" aria-hidden="true">第一号</span><span class="lbl">19 · 12 · 2026</span>
+  </div>
+  <div class="vcol reg" style="--t:.1s;--dx:0;--dy:-14px" aria-hidden="true">
+    <span class="jp vert big" lang="ja">仕事の証</span><span class="jp vert small" lang="ja">見せよう</span>
+  </div>
+  <div class="head reg" style="--t:1s;--dx:-8px;--dy:6px">
+    <!-- SLOT: headline; .r on the turn -->
+    <h1>3 messages in. <span class="r">A Claude skill</span> out.</h1>
+    <!-- SLOT: subline -->
+    <p class="sub">I described a "flex mode" in two lines. Claude pushed back, asked one question, and built the skill that <b>printed this poster.</b></p>
+  </div>
+  <div class="disc reg" style="--t:.35s;--dx:16px;--dy:-12px" aria-hidden="true"><div class="disc-dots"></div></div>
+  <div class="waves reg" style="--t:.65s;--dx:-18px;--dy:0" aria-hidden="true">
+    <svg id="waves" preserveAspectRatio="xMinYMin slice"><g class="drift" id="waveG"></g></svg>
+  </div>
+  <span class="stamp-note lbl" aria-hidden="true">Printed in four inks</span>
+</section>
+
+<!-- OPTIONAL: 一 conversation (chat replay, 3-5 turns) -->
+<section class="s pad">
+  <div class="s-head"><span class="k" lang="ja" aria-hidden="true">一</span><span class="jp" lang="ja" aria-hidden="true">会話</span><h2>The conversation</h2></div>
+  <div class="convo">
+    <div class="genko" id="genko" data-reveal><div class="chat" id="chat"></div></div>
+    <aside class="convo-side" data-reveal data-delay="150">
+      <span class="jp vert" lang="ja" aria-hidden="true">会話</span>
+      <div>
+        <!-- SLOT: takeaway; <span> the turn -->
+        <p class="q">The brief was two lines. <span>The pushback made it a product.</span></p>
+        <p class="d">No spec, no wireframe. Just what I wanted to post and how I'd use it. Everything else got decided in the chat.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- OPTIONAL: 二 corrections as omikuji strips (2-4) -->
+<section class="s pad">
+  <div class="s-head"><span class="k" lang="ja" aria-hidden="true">二</span><span class="jp" lang="ja" aria-hidden="true">修正</span><h2>What it corrected</h2></div>
+  <div class="strips">
+    <div data-reveal><article class="strip"><div class="band jp vert" lang="ja" aria-hidden="true">一</div><div class="body"><span class="was">Post a website</span><h3>Status and X can't play HTML</h3><p>So the page is made to be captured: screenshot it, screen-record it, post that.</p><span class="lbl">Fix 01</span></div></article></div>
+    <div data-reveal data-delay="120"><article class="strip"><div class="band jp vert" lang="ja" aria-hidden="true">二</div><div class="body"><span class="was">Post the raw chat</span><h3>Chats leak client details</h3><p>Names, money and keys get swapped out before anything goes public.</p><span class="lbl">Fix 02</span></div></article></div>
+    <div data-reveal data-delay="240"><article class="strip"><div class="band jp vert" lang="ja" aria-hidden="true">三</div><div class="body"><span class="was">"Look, I used AI"</span><h3>A flex without a point is noise</h3><p>Every run starts with one question: what's the highlight?</p><span class="lbl">Fix 03</span></div></article></div>
+    <div data-reveal data-delay="360"><article class="strip"><div class="band jp vert" lang="ja" aria-hidden="true">四</div><div class="body"><span class="was">Random styles</span><h3>Built on my own design system</h3><p>Four templates, each locked to a real reference, so every flex still looks like me.</p><span class="lbl">Fix 04</span></div></article></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: 三 figures as tickets. Only REAL numbers, 0-99. 2-4 tickets. -->
+<section class="s pad">
+  <div class="s-head"><span class="k" lang="ja" aria-hidden="true">三</span><span class="jp" lang="ja" aria-hidden="true">数字</span><h2>By the numbers</h2></div>
+  <div class="tickets" id="tickets">
+    <div class="ticket" data-reveal><div class="top"><span class="jp" lang="ja">乗車券</span><span class="lbl">No. 01</span></div><div class="flap" data-to="3"></div><p class="k">messages from me to get it built</p><span class="stub">FLEX · 001</span></div>
+    <div class="ticket" data-reveal data-delay="100"><div class="top"><span class="jp" lang="ja">乗車券</span><span class="lbl">No. 02</span></div><div class="flap" data-to="1"></div><p class="k">question asked every run: the highlight</p><span class="stub">FLEX · 001</span></div>
+    <div class="ticket" data-reveal data-delay="200"><div class="top"><span class="jp" lang="ja">乗車券</span><span class="lbl">No. 03</span></div><div class="flap" data-to="4"></div><p class="k">templates on my design system</p><span class="stub">FLEX · 001</span></div>
+    <div class="ticket" data-reveal data-delay="300"><div class="top"><span class="jp" lang="ja">乗車券</span><span class="lbl">No. 04</span></div><div class="flap" data-to="0"></div><p class="k">lines of code I wrote</p><span class="stub">FLEX · 001</span></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: 四 route map (3-6 stations). Edit STATIONS in the script. -->
+<section class="s pad" id="routeSec">
+  <div class="s-head"><span class="k" lang="ja" aria-hidden="true">四</span><span class="jp" lang="ja" aria-hidden="true">路線図</span><h2>The route</h2></div>
+  <div class="route" id="route">
+    <div class="rail" aria-hidden="true"></div>
+    <div class="train" id="train" aria-hidden="true">FLEX LINE</div>
+    <div class="stations" id="stations"></div>
+  </div>
+  <ol class="route-list" id="routeList"></ol>
+</section>
+
+<section class="outro pad">
+  <div>
+    <span class="lbl" style="color:var(--red)">終点 · Last stop</span>
+    <!-- SLOT: closing line; .r on the last words -->
+    <h2 data-reveal style="margin-top:20px">Your chats are proof of work. <span class="r">Show them.</span></h2>
+  </div>
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <span class="jp vert" lang="ja" aria-hidden="true">見せよう</span>
+    <div class="hanko jp" id="hanko" lang="ja" aria-hidden="true">証</div>
+  </div>
+  <div class="sign">
+    <span class="handle">@aryaprada</span>
+    <button class="replay" id="replay" type="button">↺ Ride again</button>
+    <span class="colo lbl">Set in Shippori Mincho &amp; Zen Kaku Gothic · made with flex mode</span>
+  </div>
+</section>
+
+<script>
+/* SLOT: chat replay */
+const CHAT = [
+  { who: 'Arya', text: 'Make me a flex mode skill: turn my conversation into a visual website with awesome animation. Always ask what to highlight. All in English.' },
+  { who: 'Claude', ai: true, text: "Before I build: WhatsApp Status and X can't play a website. You'll post a capture, so let's design for that." },
+  { who: 'Arya', text: "Output is just the web. I'll capture it from my iPhone." },
+  { who: 'Claude', ai: true, text: "Then I'll serve it to your phone with a QR code and size it for the screen..." },
+  { who: 'Arya', text: 'Forget the iPhone size. Just build the website. Period.' },
+];
+/* SLOT: stations [kanji numeral, title, detail] */
+const STATIONS = [
+  ['一', 'Say "flex"', 'at the end of any chat'],
+  ['二', 'Pick the highlight', 'from 3 it pulls out'],
+  ['三', 'Auto-redact', 'names, money, keys'],
+  ['四', 'Build the page', 'on one of 4 templates'],
+  ['五', 'Open & capture', 'for Status or X'],
+];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const root = document.documentElement, body = document.body;
+history.scrollRestoration = 'manual'; scrollTo(0, 0);
+
+/* seigaiha waves: fans drawn top row first so each lower row overlaps the one above */
+(function waves() {
+  const svg = document.getElementById('waves'), g = document.getElementById('waveG'), NS = 'http://www.w3.org/2000/svg';
+  const W = 1500, H = 320, R = 30, DX = 60, DY = 15;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let html = '';
+  for (let row = 0, y = 0; y <= H + R; row++, y += DY) {
+    for (let x = (row % 2 ? DX / 2 : 0) - DX; x <= W + DX * 2; x += DX) {
+      html += `<g transform="translate(${x} ${y})"><circle r="${R}" fill="#1f3a5f" stroke="#1c1a17" stroke-width="1.5"/><circle r="${R * .74}" fill="none" stroke="#f1e6cf" stroke-width="2.2"/><circle r="${R * .48}" fill="none" stroke="#f1e6cf" stroke-width="2.2"/><circle r="${R * .22}" fill="none" stroke="#f1e6cf" stroke-width="2.2"/></g>`;
+    }
+  }
+  g.innerHTML = html;
+})();
+
+/* print run: inks register one after another (timeline, not scroll) */
+Promise.race([document.fonts.ready, sleep(700)]).then(() => setTimeout(() => body.classList.add('printed'), 100));
+
+/* pointer → disc drift */
+root.style.setProperty('--px', .5); root.style.setProperty('--py', .5);
+if (!reduce) addEventListener('pointermove', e => { root.style.setProperty('--px', (e.clientX / innerWidth).toFixed(3)); root.style.setProperty('--py', (e.clientY / innerHeight).toFixed(3)); }, { passive: true });
+
+/* reveal once */
+(function () {
+  const els = [...document.querySelectorAll('[data-reveal]')];
+  const fire = el => { el.classList.add('in'); el.dispatchEvent(new CustomEvent('reveal')); };
+  if (reduce) { els.forEach(fire); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    setTimeout(() => fire(e.target), +(e.target.dataset.delay || 0));
+  }), { threshold: .2 });
+  els.forEach(el => io.observe(el));
+  /* fast-scroll fallback: anything already scrolled past gets revealed when scrolling stops */
+  let idle; addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => els.forEach(el => {
+    if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight * .9) { io.unobserve(el); fire(el); }
+  }), 160); }, { passive: true });
+})();
+
+/* chat typed onto manuscript paper */
+const genko = document.getElementById('genko');
+if (genko) { let played = false; genko.addEventListener('reveal', async () => {
+  if (played) return; played = true;
+  const chat = document.getElementById('chat');
+  for (const m of CHAT) {
+    const b = document.createElement('div'); b.className = 'msg' + (m.ai ? ' ai' : '');
+    const w = document.createElement('span'); w.className = 'who'; w.textContent = m.who;
+    const t = document.createElement('span'); t.className = 't';
+    b.append(w, t); chat.appendChild(b); requestAnimationFrame(() => b.classList.add('in'));
+    if (reduce) { t.textContent = m.text; continue; }
+    b.classList.add('typing');
+    for (let k = 1; k <= m.text.length; k++) { t.textContent = m.text.slice(0, k); await sleep(m.text[k - 1] === ' ' ? 6 : 13); }
+    b.classList.remove('typing'); await sleep(420);
+  }
+}); }
+
+/* split-flap tickets */
+document.querySelectorAll('.flap').forEach(f => {
+  const to = Math.max(0, Math.min(99, +f.dataset.to)), digits = String(to).padStart(2, '0').split('');
+  const cells = digits.map(() => { const s = document.createElement('span'); s.textContent = '0'; f.appendChild(s); return s; });
+  f.setAttribute('aria-label', String(to));
+  f.closest('[data-reveal]').addEventListener('reveal', () => cells.forEach((c, i) => {
+    const target = +digits[i]; if (reduce) { c.textContent = target; return; }
+    let n = 0, spins = 10 + target + i * 4;
+    (function tick() {
+      n++; c.textContent = n >= spins ? target : (n % 10);
+      c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip');
+      if (n < spins) setTimeout(tick, 55 + n * 3);
+    })();
+  }));
+});
+
+/* route: stations + train moved by scroll */
+const route = document.getElementById('route');
+if (route) {
+  const st = document.getElementById('stations'), list = document.getElementById('routeList'), train = document.getElementById('train');
+  const nodes = STATIONS.map(([k, t, d]) => {
+    const n = document.createElement('div'); n.className = 'st';
+    n.innerHTML = '<span class="dot"></span><span class="name"><span class="jp" lang="ja"></span><b></b><span></span></span>';
+    n.querySelector('.jp').textContent = k; n.querySelector('b').textContent = t; n.querySelector('.name > span:last-child').textContent = d;
+    st.appendChild(n);
+    const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = k + '  ' + t; li.append(b, ' — ' + d); list.appendChild(li);
+    return n;
+  });
+  const up = () => {
+    const r = route.getBoundingClientRect();
+    const t = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * .8 - r.top) / (r.height + innerHeight * .35)));
+    route.style.setProperty('--t', t.toFixed(3));
+    nodes.forEach((n, i) => n.classList.toggle('on', t >= i / (nodes.length - 1) - .01));
+  };
+  addEventListener('scroll', () => requestAnimationFrame(up), { passive: true }); addEventListener('resize', up); up();
+}
+
+/* hanko stamps when the closing line arrives */
+const hanko = document.getElementById('hanko');
+const closing = document.querySelector('.outro h2');
+closing.addEventListener('reveal', () => setTimeout(() => hanko.classList.add('in'), reduce ? 0 : 500));
+
+const replay = document.getElementById('replay');
+replay.addEventListener('click', () => { scrollTo(0, 0); setTimeout(() => location.reload(), 60); });
+</script>
+</body>
+</html>

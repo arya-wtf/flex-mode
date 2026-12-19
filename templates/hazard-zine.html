@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<!--
+  FLEX TEMPLATE · HAZARD ZINE
+  Built on arya-taste · style: brutalism (punk zine branch) · texture: risograph + grain
+
+  Reference:  a photocopied punk-show flyer stapled to a construction hoarding
+  Palette:    riso Yellow #ffe800 owns the page, ink #0a0a0a, riso Fluorescent Pink #ff48b0
+              for the misregistered layer and one hit per section. No tints, no gradients, no blur.
+  Type:       Anton (display, uppercase, set too large) / IBM Plex Mono (everything else)
+  Motion:     stepped, never eased: steps() timing, instant state changes, hard shadows that press
+  Best for:   hot takes, pushback moments, decisions, "the AI told me no", contrarian lessons
+
+  HOW TO USE
+  - Edit only what is marked SLOT. Keep tokens, zero radius, hard shadows, stepped motion.
+  - Sections marked OPTIONAL can be deleted whole; re-number the SECTION counter labels.
+  - Allowed variation per run: swap --accent for riso Blue #0078bf or Orange #ff6c2f;
+    swap --bg to #f2efe6 (paper) with --accent #ff48b0; change the marquee words.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SLOT: page title = headline -->
+<title>3 messages in. A Claude skill out.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+[data-world="zine"]{
+  --bg:#ffe800;--paper:#f4f1e8;--ink:#0a0a0a;--ink-dim:rgba(10,10,10,.72);--accent:#ff48b0;--line:#0a0a0a;
+  --font-display:'Anton','Archivo Black',Impact,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --b:3px;--sh:8px;
+  color-scheme:light;background:var(--bg);color:var(--ink);min-height:100dvh;overflow-x:clip;font-family:var(--font-mono);
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html{background:#ffe800}
+::selection{background:var(--ink);color:var(--bg)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:80;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mono-s{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+/* exposed metadata bar */
+.metabar{position:sticky;top:0;z-index:60;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px;
+  padding:10px clamp(16px,4vw,48px);background:var(--ink);color:var(--bg);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.metabar b{color:var(--accent);font-weight:600}
+
+/* hero */
+.hero{position:relative;padding:clamp(28px,6vh,64px) clamp(16px,4vw,48px) 48px;border-bottom:var(--b) solid var(--line);min-height:calc(100svh - 38px);display:flex;flex-direction:column;justify-content:space-between}
+h1{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(64px,14.5vw,260px);line-height:.85;letter-spacing:-.01em}
+.riso{position:relative;display:block;width:max-content;max-width:100%}
+.riso .ink{position:relative;z-index:2;display:block}
+.riso .pink{position:absolute;inset:0;z-index:1;color:var(--accent);mix-blend-mode:multiply;transform:translate(var(--rx,4px),var(--ry,-3px))}
+.slam{display:block;clip-path:inset(0 100% 0 0);animation:slam .45s steps(3) forwards;animation-delay:var(--d,0s)}
+@keyframes slam{to{clip-path:inset(0 0 0 0)}}
+.hero-low{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;margin-top:40px}
+.sub{max-width:52ch;background:var(--paper);border:var(--b) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--ink);padding:18px 20px;font-size:clamp(14px,1.2vw,16px);line-height:1.6;
+  opacity:0;animation:pop .3s steps(2) .9s forwards}
+.sub mark{background:var(--accent);color:var(--ink);padding:0 .2em}
+@keyframes pop{to{opacity:1}}
+.stamp{width:clamp(120px,13vw,180px);aspect-ratio:1;border:var(--b) solid var(--ink);border-radius:50%!important;display:grid;place-items:center;text-align:center;
+  font-family:var(--font-display);font-size:clamp(16px,1.7vw,22px);line-height:1;text-transform:uppercase;background:var(--accent);
+  transform:rotate(-14deg) scale(0);animation:stamp .36s steps(3) 1.25s forwards;padding:14px}
+@keyframes stamp{to{transform:rotate(-14deg) scale(1)}}
+
+/* marquee band */
+.band-wrap{overflow:hidden;padding:28px 0}
+.band{position:relative;z-index:5;background:var(--ink);color:var(--bg);transform:rotate(-2deg);margin:0 -4vw;border-block:var(--b) solid var(--ink);overflow:hidden;white-space:nowrap}
+.band-track{display:flex;width:max-content;animation:marquee 22s linear infinite}
+.band-track span{font-family:var(--font-display);text-transform:uppercase;font-size:clamp(28px,4vw,56px);padding:10px 22px;line-height:1.1}
+.band-track span:nth-child(3n+2){color:var(--accent)}
+.band:hover .band-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.hazard{height:22px;background:repeating-linear-gradient(-45deg,var(--ink) 0 18px,var(--bg) 18px 36px);border-block:var(--b) solid var(--ink)}
+
+/* sections */
+section.s{padding:clamp(72px,12vh,128px) clamp(16px,4vw,48px);border-bottom:var(--b) solid var(--line)}
+.s-head{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:end;margin-bottom:44px}
+.s-head .n{font-family:var(--font-display);font-size:clamp(56px,8vw,120px);line-height:.8;color:var(--accent);-webkit-text-stroke:var(--b) var(--ink)}
+.s-head h2{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(36px,6vw,96px);line-height:.85}
+[data-reveal]{visibility:hidden}
+[data-reveal].in{visibility:visible;animation:hit .3s steps(3)}
+@keyframes hit{from{transform:translate(-14px,10px)}to{transform:none}}
+
+/* thread (chat as photocopied slips) */
+.thread{display:grid;grid-template-columns:repeat(12,1fr);gap:18px 0}
+.slip{grid-column:var(--c,1 / span 7);background:var(--paper);border:var(--b) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink);padding:16px 18px;transform:rotate(var(--r,0deg));visibility:hidden}
+.slip.in{visibility:visible;animation:hit .24s steps(2)}
+.slip.ai{background:var(--ink);color:var(--paper);box-shadow:var(--sh) var(--sh) 0 var(--accent)}
+.slip .who{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:var(--accent);color:var(--ink);padding:2px 8px;margin-bottom:10px}
+.slip p{font-size:clamp(14px,1.25vw,17px);line-height:1.55}
+
+/* pushback grid */
+.grid12{display:grid;grid-template-columns:repeat(12,1fr);border-top:var(--b) solid var(--ink);border-left:var(--b) solid var(--ink)}
+.grid12>*{border-right:var(--b) solid var(--ink);border-bottom:var(--b) solid var(--ink)}
+.cell{grid-column:span 6;padding:24px;min-height:240px;display:flex;flex-direction:column;background:var(--bg);transition:background .1s steps(1)}
+.cell:hover{background:var(--paper)}
+.cell .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.cell .was{margin-top:auto;font-size:13px;text-transform:uppercase;letter-spacing:.06em;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--accent)}
+.cell h3{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(28px,3vw,44px);line-height:.92;margin:8px 0 12px}
+.cell p{font-size:14px;line-height:1.55;max-width:44ch}
+.brut-box{border:var(--b) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink);transition:transform .12s steps(2),box-shadow .12s steps(2)}
+.brut-box:hover{transform:translate(4px,4px);box-shadow:4px 4px 0 var(--ink)}
+.brut-box:active{transform:translate(var(--sh),var(--sh));box-shadow:0 0 0 var(--ink)}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border-top:var(--b) solid var(--ink);border-left:var(--b) solid var(--ink)}
+.nums>div{border-right:var(--b) solid var(--ink);border-bottom:var(--b) solid var(--ink);padding:20px 20px 24px}
+.nums>div:last-child{background:var(--accent)}
+.nums .v{display:block;font-family:var(--font-display);font-size:clamp(88px,12vw,200px);line-height:.85;font-variant-numeric:tabular-nums}
+.nums .k{margin-top:14px;font-size:13px;line-height:1.5;text-transform:uppercase;letter-spacing:.04em;max-width:22ch}
+
+/* run sheet */
+.sheet{width:100%;border-collapse:collapse;border:var(--b) solid var(--ink);background:var(--paper);font-size:clamp(14px,1.25vw,17px)}
+.sheet td{border-top:var(--b) solid var(--ink);padding:16px 18px;vertical-align:top}
+.sheet tr:first-child td{border-top:0}
+.sheet td:first-child{width:1%;white-space:nowrap;font-family:var(--font-display);font-size:clamp(28px,3vw,40px);line-height:.9;border-right:var(--b) solid var(--ink)}
+.sheet b{font-weight:600;text-transform:uppercase}
+.sheet tr{transition:background .1s steps(1)}
+.sheet tr:hover{background:var(--accent)}
+
+/* outro */
+.outro{padding:clamp(72px,12vh,128px) clamp(16px,4vw,48px) 32px;min-height:100svh;display:flex;flex-direction:column}
+.outro h2{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(64px,13vw,230px);line-height:.85}
+.outro .riso{margin-top:.04em}
+.sign{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-top:48px}
+.handle{font-family:var(--font-display);font-size:clamp(28px,3.2vw,44px);text-transform:uppercase}
+.replay{appearance:none;font:inherit;font-weight:600;text-transform:uppercase;letter-spacing:.08em;background:var(--paper);color:var(--ink);padding:16px 24px;cursor:pointer}
+.replay:focus-visible{outline:var(--b) solid var(--accent);outline-offset:4px}
+.foot{margin-top:auto;padding-top:64px;display:flex;justify-content:space-between;gap:16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+@media (max-width:900px){
+  .metabar{grid-template-columns:auto auto}.metabar span:nth-child(n+3){display:none}
+  .hero-low{grid-template-columns:1fr}.stamp{justify-self:end;margin-top:-20px}
+  .cell{grid-column:span 12}
+  .nums{grid-template-columns:1fr 1fr}
+  .slip{grid-column:1 / -1!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .slam{clip-path:none!important}.sub{opacity:1}.stamp{transform:rotate(-14deg)}
+  [data-reveal],.slip{visibility:visible}
+}
+</style>
+</head>
+<body data-world="zine">
+<div class="grain" aria-hidden="true"></div>
+
+<div class="metabar">
+  <!-- SLOT: zine number + date -->
+  <span><b>Flex zine #001</b></span><span id="sec">Section 00/05</span><span id="vw">VW 0000px</span><span>19.12.2026</span>
+</div>
+
+<section class="hero">
+  <!-- SLOT: headline in 2-3 lines; the .pink copy MUST match the .ink text -->
+  <h1 aria-label="3 messages in. A Claude skill out.">
+    <span class="riso slam" style="--d:.05s" aria-hidden="true"><span class="ink">3 messages in.</span><span class="pink">3 messages in.</span></span>
+    <span class="riso slam" style="--d:.3s" aria-hidden="true"><span class="ink">A Claude skill</span><span class="pink">A Claude skill</span></span>
+    <span class="riso slam" style="--d:.55s" aria-hidden="true"><span class="ink">out.</span><span class="pink">out.</span></span>
+  </h1>
+  <div class="hero-low">
+    <!-- SLOT: subline; <mark> one phrase -->
+    <p class="sub">I described a "flex mode" in two lines. Claude pushed back, asked one question, and built the skill that <mark>made this page.</mark></p>
+    <!-- SLOT: stamp, 2-5 words, a true claim -->
+    <div class="stamp" aria-label="Zero code written by me">Zero code<br>written<br>by me</div>
+  </div>
+</section>
+
+<div class="hazard" aria-hidden="true"></div>
+<!-- SLOT: marquee words (keep exactly two identical copies) -->
+<div class="band-wrap" aria-hidden="true"><div class="band"><div class="band-track">
+  <span>Show, don't tell</span><span>■</span><span>Proof of work</span><span>■</span><span>One highlight</span><span>■</span><span>Built in one chat</span><span>■</span>
+  <span>Show, don't tell</span><span>■</span><span>Proof of work</span><span>■</span><span>One highlight</span><span>■</span><span>Built in one chat</span><span>■</span>
+</div></div></div>
+
+<!-- OPTIONAL: the thread (chat replay). 3-5 slips. --c = grid columns, --r = rotation (±1.5deg max). -->
+<section class="s" data-sec="01">
+  <div class="s-head"><span class="n">01</span><h2>The thread</h2></div>
+  <div class="thread" id="thread">
+    <div class="slip" style="--c:1 / span 7;--r:-1deg"><span class="who">Arya</span><p>Make me a flex mode skill: turn my conversation into a visual website with awesome animation. Always ask what to highlight. All in English.</p></div>
+    <div class="slip ai" style="--c:5 / span 8;--r:.8deg"><span class="who">Claude</span><p>Before I build: WhatsApp Status and X can't play a website. You'll post a capture, so let's design for that.</p></div>
+    <div class="slip" style="--c:2 / span 6;--r:-.6deg"><span class="who">Arya</span><p>Output is just the web. I'll capture it from my iPhone.</p></div>
+    <div class="slip ai" style="--c:6 / span 7;--r:1.2deg"><span class="who">Claude</span><p>Then I'll serve it to your phone with a QR code and size it for the screen...</p></div>
+    <div class="slip" style="--c:1 / span 8;--r:-1.4deg"><span class="who">Arya</span><p>Forget the iPhone size. Just build the website. Period.</p></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: pushback (2 or 4 cells; each spans 6 of 12 columns) -->
+<section class="s" data-sec="02">
+  <div class="s-head"><span class="n">02</span><h2>It argued back</h2></div>
+  <div class="grid12">
+    <div class="cell" data-reveal><span class="tag">Fix 01</span><span class="was">Was: post a website</span><h3>Status and X can't play HTML</h3><p>So the page is made to be captured. Screenshot it, screen-record it, post that.</p></div>
+    <div class="cell" data-reveal data-delay="90"><span class="tag">Fix 02</span><span class="was">Was: post the raw chat</span><h3>Chats leak client details</h3><p>Names, money and keys get swapped out before anything goes public.</p></div>
+    <div class="cell" data-reveal data-delay="180"><span class="tag">Fix 03</span><span class="was">Was: "look, I used AI"</span><h3>A flex without a point is noise</h3><p>Every run starts with one question: what's the highlight?</p></div>
+    <div class="cell" data-reveal data-delay="270"><span class="tag">Fix 04</span><span class="was">Was: random styles</span><h3>Built on my own design system</h3><p>Four templates, each locked to a real reference, so every flex still looks like me.</p></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: numbers. Only REAL numbers. 2-4 cells; last cell is the pink hit. -->
+<section class="s" data-sec="03">
+  <div class="s-head"><span class="n">03</span><h2>The count</h2></div>
+  <div class="nums" id="nums" data-reveal>
+    <div><span class="v" data-to="3">0</span><p class="k">messages from me to get it built</p></div>
+    <div><span class="v" data-to="1">0</span><p class="k">question every run: the highlight</p></div>
+    <div><span class="v" data-to="4">0</span><p class="k">templates on my design system</p></div>
+    <div><span class="v" data-to="0">0</span><p class="k">lines of code I wrote</p></div>
+  </div>
+</section>
+
+<!-- OPTIONAL: run sheet (process, 3-6 rows) -->
+<section class="s" data-sec="04">
+  <div class="s-head"><span class="n">04</span><h2>Run sheet</h2></div>
+  <table class="sheet" data-reveal>
+    <tr><td>01</td><td><b>Say "flex"</b> at the end of any chat.</td></tr>
+    <tr><td>02</td><td><b>Pick the highlight</b> from the 3 it pulls out.</td></tr>
+    <tr><td>03</td><td><b>Auto-redact</b> names, money, keys.</td></tr>
+    <tr><td>04</td><td><b>Build the page</b> on one of 4 templates.</td></tr>
+    <tr><td>05</td><td><b>Open &amp; capture</b> for Status or X.</td></tr>
+  </table>
+</section>
+
+<section class="outro" data-sec="05">
+  <!-- SLOT: closing line: first part plain, last words get the riso treatment (keep .pink in sync) -->
+  <h2 data-reveal>Your chats are proof of work.<span class="riso" aria-hidden="true"><span class="ink">Show them.</span><span class="pink">Show them.</span></span></h2>
+  <div class="sign" data-reveal data-delay="120">
+    <span class="handle">@aryaprada</span>
+    <button class="replay brut-box" id="replay" type="button">↺ Run it again</button>
+  </div>
+  <div class="foot"><span>Made with flex mode</span><span>Set in Anton &amp; IBM Plex Mono · printed on yellow</span></div>
+</section>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+history.scrollRestoration = 'manual'; scrollTo(0, 0);
+
+/* exposed metadata: live viewport width + current section */
+const vw = document.getElementById('vw'), secEl = document.getElementById('sec');
+const setVw = () => vw.textContent = 'VW ' + String(innerWidth).padStart(4, '0') + 'px';
+setVw(); addEventListener('resize', setVw);
+const secs = [...document.querySelectorAll('[data-sec]')], total = String(secs.length).padStart(2, '0');
+addEventListener('scroll', () => {
+  let cur = '00';
+  secs.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .5) cur = s.dataset.sec; });
+  secEl.textContent = 'Section ' + cur + '/' + total;
+}, { passive: true });
+
+/* riso misregistration follows the pointer (2-6px, stepped) */
+if (!reduce) addEventListener('pointermove', e => {
+  const x = Math.round(((e.clientX / innerWidth) - .5) * 10), y = Math.round(((e.clientY / innerHeight) - .5) * 8);
+  document.documentElement.style.setProperty('--rx', (x || 2) + 'px');
+  document.documentElement.style.setProperty('--ry', (y || -2) + 'px');
+}, { passive: true });
+
+/* reveal: instant, stepped */
+const io = reduce ? null : new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; io.unobserve(e.target);
+  setTimeout(() => { e.target.classList.add('in'); e.target.dispatchEvent(new CustomEvent('reveal')); }, +(e.target.dataset.delay || 0));
+}), { threshold: .2 });
+document.querySelectorAll('[data-reveal]').forEach(el => reduce ? (el.classList.add('in'), setTimeout(() => el.dispatchEvent(new CustomEvent('reveal')))) : io.observe(el));
+/* fast-scroll fallback: anything already scrolled past gets revealed when scrolling stops */
+if (!reduce) { let idle; addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => document.querySelectorAll('[data-reveal]:not(.in)').forEach(el => {
+  if (el.getBoundingClientRect().top < innerHeight * .9) { io.unobserve(el); el.classList.add('in'); el.dispatchEvent(new CustomEvent('reveal')); }
+}), 160); }, { passive: true }); }
+
+/* thread: slips slam in one by one */
+const thread = document.getElementById('thread');
+if (thread) {
+  const slips = [...thread.querySelectorAll('.slip')];
+  if (reduce) slips.forEach(s => s.classList.add('in'));
+  else new IntersectionObserver(async (es, obs) => {
+    if (!es.some(e => e.isIntersecting)) return; obs.disconnect();
+    for (const s of slips) { s.classList.add('in'); await sleep(420); }
+  }, { threshold: .15 }).observe(thread);
+}
+
+/* numbers: integer steps, no easing */
+const nums = document.getElementById('nums');
+if (nums) nums.addEventListener('reveal', () => nums.querySelectorAll('.v').forEach((v, i) => {
+  const to = +v.dataset.to; if (reduce || to === 0) { v.textContent = to; return; }
+  let k = 0; const step = Math.max(1, Math.ceil(to / 12));
+  setTimeout(function tick() { k = Math.min(to, k + step); v.textContent = k; if (k < to) setTimeout(tick, 110); }, i * 200);
+}));
+
+document.getElementById('replay').addEventListener('click', () => { scrollTo(0, 0); setTimeout(() => location.reload(), 60); });
+</script>
+</body>
+</html>
